@@ -35,6 +35,7 @@ DB_PORT=5432
 Run the following command:
 
 ```bash
+python manage.py makemigrations
 python manage.py migrate
 ```
 
