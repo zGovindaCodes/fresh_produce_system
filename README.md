@@ -4,36 +4,51 @@ UG-CSE3101 - Project: Django Application
 Hey guys. You will need to create your own .env file in project root and add your database connections
 
 
-In the root directory (fresh_produce_system/), create a file named .env and add the following:
+# fresh_produce_system
 
+**UG-CSE3101 – Project: Django Application**
+
+Hey guys! Before running the project, you will need to create your own `.env` file in the project root directory and configure your local PostgreSQL database connection.
+
+## 1. Create a `.env` file
+
+Create a file named `.env` in the root directory and add the following configuration:
+
+```env
 # Django Configuration
-SECRET_KEY=*replace-with-your-own-secret-key*
+SECRET_KEY=your-secret-key-here
 DEBUG=True
 
 # PostgreSQL Database Configuration
 DB_ENGINE=django.db.backends.postgresql
 DB_NAME=fresh_produce_db
 DB_USER=fresh_produce_user
-DB_PASSWORD=*your_database_password*
+DB_PASSWORD=your_database_password
 DB_HOST=localhost
 DB_PORT=5432
+```
 
-Replace DB_USER, DB_PASSWORD, DB_NAME, DB_HOST, and DB_PORT with your own PostgreSQL connection details.
+**Note:** Replace the database credentials with your own PostgreSQL configuration.
 
-**Run database migrations**
+## 2. Apply database migrations
 
+Run the following command:
+
+```bash
 python manage.py migrate
+```
 
-**Start the development server**
+## 3. Start the Django development server
 
+```bash
 python manage.py runserver
+```
 
-Important Notes
+## 4. Important Notes
 
-Do not commit or push your .env file to GitHub.
+- Never commit your `.env` file to GitHub.
+- Make sure `.env` is included in `.gitignore`.
+- Each teammate must configure their own local database.
+- Ensure PostgreSQL is running before starting Django.
+- The environment variable names must match those used in `settings.py`.
 
-Make sure .env is included in your .gitignore file.
-
-Each teammate should use their own local database credentials.
-
-The variable names must match those used in the project's Django settings.py file
