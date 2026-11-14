@@ -40,9 +40,39 @@
             </select>
           </form>
           {% endif %}
-          <div class="user-pill"><span class="avatar">{{ request.user.username|slice:':1'|upper }}</span><span class="d-none d-md-inline">{{ request.user.get_full_name|default:request.user.username }}</span></div>
-          {% comment %}Wire logout to your existing accounts logout URL once confirmed. Use POST, not GET.{% endcomment %}
-        </div>
+          
+{% if request.user.is_authenticated %}
+
+    <!-- Logged-in User -->
+    <div class="user-pill">
+        <span class="avatar">
+            {{ request.user.username|slice:':1'|upper }}
+        </span>
+
+        <span class="d-none d-md-inline">
+            {{ request.user.get_full_name|default:request.user.username }}
+        </span>
+    </div>
+
+    <!-- Logout Button -->
+    <form method="post" action="{% url 'logout' %}" class="m-0">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-box-arrow-right"></i>
+            Logout
+        </button>
+    </form>
+
+{% else %}
+
+    <!-- Login Button -->
+    <a href="{% url 'login' %}" class="btn btn-success btn-sm">
+        <i class="bi bi-box-arrow-in-right"></i>
+        Login
+    </a>
+
+{% endif %}
+
       </header>
       <main class="main-content">
         {% if messages %}{% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>{% endfor %}{% endif %}
