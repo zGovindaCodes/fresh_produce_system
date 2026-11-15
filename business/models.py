@@ -2,6 +2,7 @@ from django.db import models
 import uuid
 from django.conf import settings
 
+
 class Business(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -57,7 +58,11 @@ class BusinessMembership(models.Model):
         self.is_active = False
         self.save()
 
-    def can(self, permission):
-        pass
 
-    
+    def can(self, permission): 
+        from .permissions import BusinessPermission
+
+        if not self.is_active or not self.business.is_active:
+            return False
+
+        return BusinessPermission(self).can(permission)
