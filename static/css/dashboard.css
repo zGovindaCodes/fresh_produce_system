@@ -757,3 +757,75 @@ body {
     }
 }
 
+
+/* =========================================
+   FLOATING SUBMENU OVERRIDES
+   ========================================= */
+
+/* Keep dashboard content in its original position */
+.app-shell:has(.secondary-sidebar:not([hidden]))
+.main-column {
+    margin-left: var(--sidebar-width);
+    width: calc(100% - var(--sidebar-width));
+}
+
+/* Small floating submenu */
+.secondary-sidebar {
+    position: fixed;
+    top: 100px;
+    bottom: auto;
+    left: var(--sidebar-width);
+
+    width: 245px;
+    height: auto;
+    max-height: 75vh;
+
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+
+    padding: 12px;
+    overflow-y: auto;
+
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    z-index: 110;
+}
+
+/* Preserve hidden behavior */
+.secondary-sidebar[hidden] {
+    display: none !important;
+}
+
+/* Compact submenu heading */
+.submenu-header {
+    padding: 8px 10px 12px;
+    margin-bottom: 8px;
+}
+
+/* Compact submenu links */
+.submenu-link {
+    padding: 10px 12px;
+    font-size: 13px;
+}
+
+/* Tablet and mobile */
+@media (max-width: 1050px) {
+    .app-shell:has(.secondary-sidebar:not([hidden]))
+    .main-column {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .secondary-sidebar,
+    .sidebar.open ~ .secondary-sidebar:not([hidden]),
+    .secondary-sidebar:not([hidden]) {
+        top: 80px;
+        bottom: auto;
+        left: 12px;
+        width: min(245px, calc(100vw - 24px));
+        height: auto;
+        max-height: 70vh;
+    }
+}
+
+

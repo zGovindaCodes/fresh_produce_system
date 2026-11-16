@@ -32,7 +32,34 @@
         {% if permissions.user_management %}
           <a href="{% url 'dashboard:user_management_menu' %}" class="nav-link" data-module-menu="products"><i class="bi bi-person"></i>User Management<i class="bi bi-chevron-right ms-auto"></i></a>
         {% endif %}
+
+        {% if permissions.purchase_management %}
+          <a href="{% url 'dashboard:purchase_management_menu' %}" class="nav-link" data-module-menu="products"><i class="bi bi-cart-check-fill"></i>Purchase Management<i class="bi bi-chevron-right ms-auto"></i></a>
+        {% endif %}
+
+        {% if permissions.inventory_management %}
+          <a href="{% url 'dashboard:inventory_management_menu' %}" class="nav-link" data-module-menu="products"><i class="bi bi-receipt"></i>Inventory Management<i class="bi bi-chevron-right ms-auto"></i></a>
+        {% endif %}
+
+        {% if permissions.customer_management %}
+          <a href="{% url 'dashboard:customer_management_menu' %}" class="nav-link" data-module-menu="products"><i class="bi bi-person-hearts"></i>Customer Management<i class="bi bi-chevron-right ms-auto"></i></a>
+        {% endif %}
+
+        {% if permissions.sales_management %}
+          <a href="{% url 'dashboard:sales_management_menu' %}" class="nav-link" data-module-menu="products"><i class="bi bi-cash-coin"></i>Sales Management<i class="bi bi-chevron-right ms-auto"></i></a>
+        {% endif %}
+
+        {% if permissions.POS %}
+          <a href="{% url 'dashboard:pos_menu' %}" class="nav-link" data-module-menu="products"><i class="bi bi-upc-scan"></i>POS<i class="bi bi-chevron-right ms-auto"></i></a>
+        {% endif %}
         
+        {% if permissions.reports %}
+          <a href="{% url 'dashboard:report_menu' %}" class="nav-link" data-module-menu="products"><i class="bi bi-graph-up-arrow"></i>Reports<i class="bi bi-chevron-right ms-auto"></i></a>
+        {% endif %}
+
+        {% if permissions.settings %}
+          <a href="{% url 'dashboard:settings_menu' %}" class="nav-link" data-module-menu="products"><i class="bi bi-gear"></i>Settings<i class="bi bi-chevron-right ms-auto"></i></a>
+        {% endif %}
 
         
       </nav>
