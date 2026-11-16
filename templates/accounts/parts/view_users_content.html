@@ -1,0 +1,180 @@
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">USER MANAGEMENT</div>
+        <h1>View Users</h1>
+        <p>Manage users belonging to your business.</p>
+    </div>
+</div>
+
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>Business Users</h2>
+            <p>Users with access to this system</p>
+        </div>
+        {% if permissions.add %}
+        <button
+            type="button"
+            class="btn btn-success btn-sm"
+            data-action="add-user">
+            <i class="bi bi-person-plus me-1"></i>
+            Add User
+        </button>
+        {% endif %}
+        
+    </div>
+
+    <div class="table-responsive d-none d-md-block">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Business</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in users %}
+                <tr>
+                    <td>{{ member.user.username }}</td>
+                    <td>{{ member.user.email }}</td>
+                    <td>{{ member.get_role_display }}</td>
+                    <td>{{member.business.name }}</td>
+
+                    <td>
+                    
+                        {% if member.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </td>
+
+                            <!-- Actions Buttons-->
+                    <td>
+                        <div class="d-flex gap-2">
+
+                            <!-- Modify Button -->
+                             {% if permissions.edit %}
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-primary"
+                                data-member-id="{{ member.id }}"
+                                data-action="modify-user">
+                                <i class="bi bi-pencil-square"></i>
+                                Modify
+                            </button>
+                            {%endif%}
+
+                            <!-- Deactivate Button -->
+                             {% if not member.role == 'owner' %}
+                             {% if permissions.deactivate %}
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-danger"
+                                data-member-id="{{ member.id }}"
+                                data-action="deactivate-user"
+                                {% if not member.is_active %}disabled{% endif %}>
+                                <i class="bi bi-person-x"></i>
+                                Deactivate
+                            </button>
+                            {% endif %}
+                            {% endif %}
+
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+<!-- Mobile User Cards -->
+<div class="d-md-none p-3">
+
+    {% for member in users %}
+
+    <div class="card mb-3 border rounded-3 shadow-sm">
+        <div class="card-body">
+
+            <!-- User Header -->
+            <div class="d-flex justify-content-between align-items-start mb-3">
+
+                <div>
+                    <h6 class="fw-bold mb-1">
+                        {{ member.user.username }}
+                    </h6>
+
+                    <small class="text-muted">
+                        {{ member.get_role_display }}
+                    </small>
+                </div>
+
+                {% if member.is_active %}
+                    <span class="badge bg-success">Active</span>
+                {% else %}
+                    <span class="badge bg-secondary">Inactive</span>
+                {% endif %}
+
+            </div>
+
+            <hr>
+
+            <!-- User Details -->
+            <div class="mb-2">
+                <small class="text-muted d-block">Email</small>
+                <span class="text-break">
+                    {{ member.user.email }}
+                </span>
+            </div>
+
+            <div class="mb-3">
+                <small class="text-muted d-block">Business</small>
+                <span>{{ member.business.name }}</span>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-flex gap-2">
+
+                {% if permissions.edit %}
+                <button
+                    type="button"
+                    class="btn btn-outline-primary btn-sm flex-fill"
+                    data-member-id="{{ member.id }}"
+                    data-action="modify-user">
+                    <i class="bi bi-pencil-square"></i>
+                    Modify
+                </button>
+                {% endif %}
+
+                {% if permissions.deactivate and member.role != 'owner' %}
+                <button
+                    type="button"
+                    class="btn btn-outline-danger btn-sm flex-fill"
+                    data-member-id="{{ member.id }}"
+                    data-action="deactivate-user"
+                    {% if not member.is_active %}disabled{% endif %}>
+                    <i class="bi bi-person-x"></i>
+                    Deactivate
+                </button>
+                {% endif %}
+
+            </div>
+
+        </div>
+    </div>
+
+    {% empty %}
+
+    <p class="text-center text-muted py-4">
+        No users found.
+    </p>
+
+    {% endfor %}
+
+</div>
+
+</section>

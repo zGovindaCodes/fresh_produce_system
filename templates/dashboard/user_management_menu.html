@@ -1,4 +1,7 @@
 
+
+
+
 <div class="submenu-header">
     <h6>User Management</h6>
     <button type="button"
@@ -12,7 +15,7 @@
 <nav class="submenu-links">
 
     {% if permissions.view %}
-    <a href="/accounts/view_user"
+    <a href="{% url 'accounts:view_users' %}"
        class="submenu-link"
        data-ajax-page>
         <i class="bi bi-list-ul"></i>

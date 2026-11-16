@@ -19,7 +19,7 @@
       <nav class="nav flex-column gap-1">
         <a class="nav-link {% if request.resolver_match.namespace == 'dashboard' %}active{% endif %}"
             href="{% url 'dashboard:index' %}"
-            data-ajax-link>
+            data-ajax-page>
               <i class="bi bi-grid-1x2"></i>
               Dashboard
         </a>
@@ -101,7 +101,7 @@
     </div>
 
     <!-- Logout Button -->
-    <form method="post" action="{% url 'logout' %}" class="m-0">
+    <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
         {% csrf_token %}
         <button type="submit" class="btn btn-outline-danger btn-sm">
             <i class="bi bi-box-arrow-right"></i>
@@ -112,7 +112,7 @@
 {% else %}
 
     <!-- Login Button -->
-    <a href="{% url 'login' %}" class="btn btn-success btn-sm">
+    <a href="{% url 'accounts:login' %}" class="btn btn-success btn-sm">
         <i class="bi bi-box-arrow-in-right"></i>
         Login
     </a>
