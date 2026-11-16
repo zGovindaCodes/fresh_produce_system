@@ -55,6 +55,11 @@ class DashboardView(BaseMenuView):
         "reports": Permission.REPORT_SALES,
         "settings":Permission.SETTINGS_VIEW
     }
+    def get_template_names(self):
+        if self.request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return "dashboard/parts/dashboard_content.html"
+        
+        return self.template_name
     
 
 class ProductManagementView(BaseMenuView):

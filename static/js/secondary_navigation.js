@@ -10,138 +10,259 @@ document.addEventListener("DOMContentLoaded", function () {
     const ajaxContent =
         document.getElementById("ajax-content");
 
-    if (!secondarySidebar || !secondaryMenuContent) {
-        console.error("Secondary sidebar elements not found.");
+    const ajaxLoading =
+        document.getElementById("ajax-loading");
+
+    if (!secondarySidebar || !secondaryMenuContent || !ajaxContent) {
+        console.error("Dashboard navigation elements not found.");
         return;
     }
 
-    // Listen for clicks on main module links
-    document.addEventListener("click", async function (event) {
+    let menuController = null;
+    let pageController = null;
 
-        const moduleLink = event.target.closest(
-            "[data-module-menu]"
-        );
+    // ------------------------------------
+    // CLOSE SECONDARY MENU
+    // ------------------------------------
 
-        if (moduleLink) {
-            event.preventDefault();
+    function closeSubmenu() {
 
-            console.log("Loading Product Management submenu...");
-
-            try {
-                const response = await fetch(moduleLink.href, {
-                    method: "GET",
-                    headers: {
-                        "X-Requested-With": "XMLHttpRequest"
-                    },
-                    credentials: "same-origin"
-                });
-
-                if (!response.ok) {
-                    throw new Error(
-                        "Failed to load menu: " + response.status
-                    );
-                }
-
-                if (response.redirected) {
-                    window.location.assign(response.url);
-                    return;
-                }
-
-                const html = await response.text();
-
-                secondaryMenuContent.innerHTML = html;
-                secondarySidebar.hidden = false;
-
-            } catch (error) {
-                console.error("Submenu error:", error);
-            }
-
-            return;
+        if (menuController) {
+            menuController.abort();
+            menuController = null;
         }
 
-        // Close submenu
-        if (event.target.closest("#closeSubmenu")) {
-            event.preventDefault();
+        secondarySidebar.hidden = true;
 
-            secondarySidebar.hidden = true;
-            secondaryMenuContent.innerHTML = "";
-            return;
-        }
-
-        // Load submenu pages using AJAX
-        const pageLink = event.target.closest(
-            "[data-ajax-page]"
+        secondarySidebar.classList.remove(
+            "show",
+            "open",
+            "active"
         );
 
-        if (pageLink) {
-            event.preventDefault();
+        secondaryMenuContent.innerHTML = "";
+    }
 
-            if (!ajaxContent) {
-                console.error("AJAX content container not found.");
+    // ------------------------------------
+    // OPEN MODULE SUBMENU
+    // ------------------------------------
+
+    async function openSubmenu(url) {
+
+        if (menuController) {
+            menuController.abort();
+        }
+
+        const controller = new AbortController();
+        menuController = controller;
+
+        closeSubmenuWithoutAborting();
+
+        try {
+
+            const response = await fetch(url, {
+                method: "GET",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                credentials: "same-origin",
+                signal: controller.signal
+            });
+
+            if (response.redirected) {
+                window.location.assign(response.url);
                 return;
             }
 
-            try {
-                const response = await fetch(pageLink.href, {
-                    method: "GET",
-                    headers: {
-                        "X-Requested-With": "XMLHttpRequest"
-                    },
-                    credentials: "same-origin"
-                });
-
-                if (!response.ok) {
-                    throw new Error(
-                        "Failed to load page: " + response.status
-                    );
-                }
-
-                if (response.redirected) {
-                    window.location.assign(response.url);
-                    return;
-                }
-
-                ajaxContent.innerHTML = await response.text();
-
-                window.history.pushState(
-                    {},
-                    "",
-                    pageLink.href
+            if (!response.ok) {
+                throw new Error(
+                    "Failed to load submenu: " + response.status
                 );
-
-                document.dispatchEvent(
-                    new CustomEvent("ajax:loaded", {
-                        detail: { url: pageLink.href }
-                    })
-                );
-
-            } catch (error) {
-                console.error("Page loading error:", error);
             }
+
+            const html = await response.text();
+
+            if (menuController !== controller) return;
+
+            secondaryMenuContent.innerHTML = html;
+            secondarySidebar.hidden = false;
+
+        } catch (error) {
+
+            if (error.name !== "AbortError") {
+                console.error("Submenu error:", error);
+            }
+
+        } finally {
+
+            if (menuController === controller) {
+                menuController = null;
+            }
+        }
+    }
+
+    function closeSubmenuWithoutAborting() {
+        secondarySidebar.hidden = true;
+        secondarySidebar.classList.remove(
+            "show",
+            "open",
+            "active"
+        );
+        secondaryMenuContent.innerHTML = "";
+    }
+
+    // ------------------------------------
+    // LOAD DASHBOARD CONTENT
+    // ------------------------------------
+
+    async function loadPage(url, updateHistory = true) {
+
+        if (pageController) {
+            pageController.abort();
+        }
+
+        const controller = new AbortController();
+        pageController = controller;
+
+        closeSubmenu();
+
+        ajaxLoading?.classList.remove("d-none");
+        ajaxContent.setAttribute("aria-busy", "true");
+
+        try {
+
+            const response = await fetch(url, {
+                method: "GET",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                credentials: "same-origin",
+                signal: controller.signal
+            });
+
+            if (response.redirected) {
+                window.location.assign(response.url);
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    "Failed to load page: " + response.status
+                );
+            }
+
+            const html = await response.text();
+
+            if (pageController !== controller) return;
+
+            ajaxContent.innerHTML = html;
+
+            if (updateHistory) {
+                window.history.pushState(
+                    { ajaxPage: true },
+                    "",
+                    url
+                );
+            }
+
+            window.scrollTo({
+                top: 0,
+                behavior: "instant"
+            });
+
+            document.dispatchEvent(
+                new CustomEvent("ajax:loaded", {
+                    detail: { url: url }
+                })
+            );
+
+        } catch (error) {
+
+            if (error.name === "AbortError") return;
+
+            console.error("Page loading error:", error);
+
+            ajaxContent.innerHTML = `
+                <div class="alert alert-danger">
+                    Unable to load the requested page.
+                    Please try again.
+                </div>
+            `;
+
+        } finally {
+
+            if (pageController === controller) {
+                pageController = null;
+                ajaxLoading?.classList.add("d-none");
+                ajaxContent.removeAttribute("aria-busy");
+            }
+        }
+    }
+
+    // ------------------------------------
+    // CLICK HANDLER
+    // ------------------------------------
+
+    document.addEventListener("click", function (event) {
+
+        // Close button
+        if (event.target.closest("#closeSubmenu")) {
+            event.preventDefault();
+            closeSubmenu();
+            return;
+        }
+
+        // Main module navigation
+        const moduleLink = event.target.closest(
+            "a[data-module-menu]"
+        );
+
+        if (moduleLink) {
+
+            event.preventDefault();
+
+            openSubmenu(moduleLink.href);
+            return;
+        }
+
+        // Submenu pages and Dashboard link
+        const pageLink = event.target.closest(
+            "a[data-ajax-page]"
+        );
+
+        if (pageLink) {
+
+            if (
+                event.button !== 0 ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey ||
+                event.altKey ||
+                pageLink.target === "_blank"
+            ) return;
+
+            event.preventDefault();
+
+            loadPage(pageLink.href);
+            return;
+        }
+
+        // Click outside submenu
+        if (
+            !secondarySidebar.hidden &&
+            !secondarySidebar.contains(event.target) &&
+            !event.target.closest("a[data-module-menu]")
+        ) {
+            closeSubmenu();
         }
     });
 
+    // ------------------------------------
+    // BROWSER BACK / FORWARD
+    // ------------------------------------
+
+    window.addEventListener("popstate", function () {
+        loadPage(window.location.href, false);
+    });
+
 });
-
-
-//hide sub menu when user clicks anywhere outside
-document.addEventListener("click", function (event) {
-    const submenu = document.querySelector(".secondary-sidebar");
-
-    if (!submenu || submenu.hidden) {
-        return;
-    }
-
-    const clickedInside = submenu.contains(event.target);
-
-    const clickedNav = event.target.closest(
-        ".sidebar .nav-link"
-    );
-
-    if (!clickedInside && !clickedNav) {
-        submenu.hidden = true;
-        submenu.classList.remove("show", "open", "active");
-    }
-});
-
-
