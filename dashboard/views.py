@@ -6,6 +6,9 @@ from django.shortcuts import render
 from business.models import BusinessMembership
 from django.http import HttpResponseForbidden
 from business.services import get_active_membership
+import logging
+
+
 
 @login_required
 def dashboard(request):
@@ -117,7 +120,9 @@ def user_management_menu(request):
 
     print("User_Management_Permissions:", user_management_permissions)  # Debugging line
     print("Membership Role:", membership.role)  # Debugging line
-
+    logging.info("User_Management_Permissions:", user_management_permissions)  #Debugging line
+    logging.info("Membership Role:", membership.role)  #Debugging line
+    
     return render(
         request,
         "dashboard/user_management_menu.html",
