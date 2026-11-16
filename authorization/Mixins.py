@@ -21,12 +21,14 @@ class BusinessPermissionMixin(LoginRequiredMixin):
             raise PermissionDenied(
                 "No active business membership."
             )
+        
+        self.authorization = AuthorizationService(self.membership)
 
         if self.required_permission is not None:  #check role and permission
 
-            auth = AuthorizationService(self.membership)
+            #auth = AuthorizationService(self.membership)
 
-            if not auth.can(self.required_permission):
+            if not self.authorization.can(self.required_permission):
                 raise PermissionDenied(
                     "You do not have permission."
                 )

@@ -60,9 +60,8 @@ class BusinessMembership(models.Model):
 
 
     def can(self, permission): 
-        from .permissions import BusinessPermission
+        from authorization.services import AuthorizationService
 
-        if not self.is_active or not self.business.is_active:
-            return False
+        auth_service = AuthorizationService(self).can(permission)
 
-        return BusinessPermission(self).can(permission)
+        return auth_service

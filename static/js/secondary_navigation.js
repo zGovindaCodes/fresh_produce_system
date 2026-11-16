@@ -122,3 +122,26 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 });
+
+
+//hide sub menu when user clicks anywhere outside
+document.addEventListener("click", function (event) {
+    const submenu = document.querySelector(".secondary-sidebar");
+
+    if (!submenu || submenu.hidden) {
+        return;
+    }
+
+    const clickedInside = submenu.contains(event.target);
+
+    const clickedNav = event.target.closest(
+        ".sidebar .nav-link"
+    );
+
+    if (!clickedInside && !clickedNav) {
+        submenu.hidden = true;
+        submenu.classList.remove("show", "open", "active");
+    }
+});
+
+

@@ -19,6 +19,7 @@ class Permission(StrEnum):
     USER_ADD = "users.add"
     USER_EDIT = "users.edit"
     USER_DELETE = "users.delete"
+    USER_DEACTIVATE = "user.deactivate"
 
     # Inventory
     INVENTORY_VIEW = "inventory.view"
@@ -39,8 +40,15 @@ class Permission(StrEnum):
     CUSTOMER_VIEW = "customers.view"
     CUSTOMER_ADD = "customers.add"
     CUSTOMER_EDIT = "customers.edit"
+    CUSTOMER_DELETE = "customers.delete"
+    CUSTOMER_DEACTIVATE = "customers.deactivate"
 
     # Reports
     REPORT_SALES = "reports.sales"
     REPORT_FINANCIAL = "reports.financial"
     REPORT_INVENTORY = "reports.inventory"
+
+    #settings
+
+    SETTINGS_VIEW ="settings.view"
+    SETTINGS_EDIT = "settings.add"
