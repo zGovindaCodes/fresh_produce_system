@@ -24,7 +24,7 @@
     {% endif %}
 
     {% if permissions.add %}
-    <a href="/accounts/add_user/"
+    <a href="{% url 'accounts:add_user' %}"
        class="submenu-link"
        data-ajax-page>
         <i class="bi bi-plus-circle"></i>

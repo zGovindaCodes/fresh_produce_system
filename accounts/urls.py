@@ -20,7 +20,8 @@ urlpatterns = [
         name='logout'
     ),
 
-    path('users/', views.view_users, name='view_users')
+    path('users/', views.view_users, name='view_users'),
+    path('users/add', views.add_user, name='add_user')
 
 ]   
 

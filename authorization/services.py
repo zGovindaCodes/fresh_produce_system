@@ -1,10 +1,13 @@
 from .roles import ROLE_PERMISSIONS
+from .permissions import Permission
 
 class AuthorizationService:
 
     def __init__(self, membership):
 
         self.membership = membership
+
+    
 
     
     def can(self, permission):
@@ -29,4 +32,22 @@ class AuthorizationService:
     def can_all(self, *permissions):
         return all(self.can(permission) for permission in permissions)
 
+
+
+def get_module_permissions(membership, module):
+
+    prefix = f"{module.upper()}_"
+
+    permissions = {}
+
+    for permission in Permission:
+
+        if permission.name.startswith(prefix):
+
+            action = permission.name[len(prefix):].lower()
+
+            permissions[action] = membership.can(permission)
+
+    return permissions
+    
         
