@@ -12,7 +12,7 @@
 <nav class="submenu-links">
 
     {% if permissions.view %}
-    <a href="/inventory/products/"
+    <a href="{% url 'product:view_products' %}"
        class="submenu-link"
        data-ajax-page>
         <i class="bi bi-list-ul"></i>
