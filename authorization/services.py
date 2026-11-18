@@ -1,5 +1,6 @@
 from .roles import ROLE_PERMISSIONS
 from .permissions import Permission
+from django.core.exceptions import PermissionDenied
 
 class AuthorizationService:
 
@@ -49,5 +50,21 @@ def get_module_permissions(membership, module):
             permissions[action] = membership.can(permission)
 
     return permissions
-    
+
+
+def check_user_access_permission(membership, permission):
+
+    #membership = get_active_membership(request)
+
+    if membership is None:
+        raise PermissionDenied(
+            "No active business membership."
+        )
+
+    if not membership.can(permission):
+        raise PermissionDenied(
+            "You do not have permission to access this."
+        )
+
+    return True
         
