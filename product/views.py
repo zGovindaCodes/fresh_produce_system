@@ -33,3 +33,29 @@ def view_products(request):
         template = "products/view_products.html"
 
     return render(request, template, context)
+
+
+@login_required
+def add_products(request):
+
+
+    membership = get_active_membership(request)
+    
+    products = get_products_for_business(membership) #implement in services.py
+
+    user_permissions = get_module_permissions(membership, "PRODUCT")
+
+    context = {
+        "products": products,
+        "membership": membership,
+        "business": membership.business,
+        "permissions": user_permissions
+    }
+    #print("userP:", user_permissions)
+
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        template = "products/parts/view_products_content.html"
+    else:
+        template = "products/view_products.html"
+
+    return render(request, template, context)
