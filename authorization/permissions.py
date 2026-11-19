@@ -12,8 +12,7 @@ class Permission(StrEnum):
     PRODUCT_ADD = "product.add"
     PRODUCT_EDIT = "product.edit"
     PRODUCT_DELETE = "product.delete"
-    PRODUCT_ADJUST_STOCK = "product.adjust_stock"
-    PRODUCT_SEARCH = "product.search"
+    PRODUCT_ADJUST_STOCK = "product.adjust_stock"s
 
     # Users
     USER_VIEW = "users.view"
