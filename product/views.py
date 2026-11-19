@@ -9,6 +9,8 @@ from authorization.services import get_module_permissions
 from .services import get_products_for_business
 
 
+
+
 @login_required
 def view_products(request):
 
@@ -19,20 +21,24 @@ def view_products(request):
 
     user_permissions = get_module_permissions(membership, "PRODUCT")
 
-    context = {
-        "products": products,
-        "membership": membership,
-        "business": membership.business,
-        "permissions": user_permissions
-    }
-    #print("userP:", user_permissions)
+    if(not user_permissions['view']):
+        raise PermissionDenied
 
-    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
-        template = "products/parts/view_products_content.html"
     else:
-        template = "products/view_products.html"
 
-    return render(request, template, context)
+        context = {
+            "products": products,
+            "membership": membership,
+            "business": membership.business,
+            "permissions": user_permissions
+        }
+
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            template = "products/parts/view_products_content.html"
+        else:
+            template = "products/view_products.html"
+
+        return render(request, template, context)
 
 
 @login_required
@@ -45,17 +51,37 @@ def add_products(request):
 
     user_permissions = get_module_permissions(membership, "PRODUCT")
 
-    context = {
-        "products": products,
-        "membership": membership,
-        "business": membership.business,
-        "permissions": user_permissions
-    }
-    #print("userP:", user_permissions)
+    if(not user_permissions['add']):
+        raise PermissionDenied('Not allowed to perform this operation')
 
-    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
-        template = "products/parts/view_products_content.html"
     else:
-        template = "products/view_products.html"
 
-    return render(request, template, context)
+        context = {
+            "products": products,
+            "membership": membership,
+            "business": membership.business,
+            "permissions": user_permissions
+        }
+
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            template = "products/parts/add_products_content.html"
+        else:
+            template = "products/add_products.html"
+
+        return render(request, template, context)
+
+
+
+    
+
+
+    
+
+    
+
+
+
+        
+
+
+    

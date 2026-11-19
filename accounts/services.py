@@ -12,26 +12,10 @@ from authorization.permissions import Permission
 
 
 
-def check_user_access_permission(membership, permission):
-
-    #membership = get_active_membership(request)
-
-    if membership is None:
-        raise PermissionDenied(
-            "No active business membership."
-        )
-
-    if not membership.can(permission):
-        raise PermissionDenied(
-            "You do not have permission to access this."
-        )
-
-    return True
- 
 
 #query all users 
 def get_users_for_business(membership):
-
+    from authorization.services import check_user_access_permission
     if(check_user_access_permission(membership, Permission.USER_VIEW)):
         
         users = (
@@ -48,4 +32,7 @@ def get_users_for_business(membership):
 def add_user_to_business():
 
     pass
-    
+
+#edit user
+
+#deactivate user

@@ -21,7 +21,7 @@
     {% endif %}
 
     {% if permissions.add %}
-    <a href="/inventory/products/add/"
+    <a href="{% url 'product:add_products' %}"
        class="submenu-link"
        data-ajax-page>
         <i class="bi bi-plus-circle"></i>
@@ -30,7 +30,7 @@
     {% endif %}
 
     {% if permissions.edit %}
-    <a href="/inventory/products/"
+    <a href="{ url 'product:edit_products' }"
        class="submenu-link"
        data-ajax-page>
         <i class="bi bi-pencil-square"></i>
@@ -39,11 +39,20 @@
     {% endif %}
 
     {% if permissions.adjust_stock %}
-    <a href="/inventory/stock/adjust/"
+    <a href="{ url 'product:adjust_stock' }"
        class="submenu-link"
        data-ajax-page>
         <i class="bi bi-arrow-left-right"></i>
         Stock Adjustments
+    </a>
+    {% endif %}
+
+    {% if permissions.add %}
+    <a href="{url 'product:categories_products' }"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-plus-circle"></i>
+        Manage Categories
     </a>
     {% endif %}
 

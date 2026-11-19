@@ -77,6 +77,9 @@ class Product(models.Model):
     reorder_level = models.DecimalField(max_digits= 4, decimal_places=2)
     is_active = models.BooleanField(default=True)   
 
+    def __str__(self):
+        return self.name
+
 
 
 

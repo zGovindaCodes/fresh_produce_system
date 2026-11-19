@@ -81,7 +81,7 @@ class BusinessPermission:
         allowed_permissions = self.ROLE_PERMISSIONS.get(self.role, set())
         return permission in allowed_permissions
 
-    def can_any(self, *permissions):
+    def can_any(self, *permissions): #returns only if one is true
         return any(self.can(permission) for permission in permissions)
 
     def can_all(self, *permissions):
