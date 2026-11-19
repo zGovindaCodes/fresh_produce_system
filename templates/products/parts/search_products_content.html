@@ -1,0 +1,24 @@
+<form
+    method="get"
+    action="{% url 'product:search_products' %}"
+    class="d-flex align-items-center gap-2"
+    role="search">
+
+    <label for="search_products" class="visually-hidden">
+        Search Products
+    </label>
+
+    <input
+        type="search"
+        class="form-control form-control-sm"
+        name="search_products"
+        id="search_products"
+        value="{{ request.GET.search_products|default:'' }}"
+        placeholder="Search by name or SKU"
+        aria-label="Search products">
+
+    <button type="submit" class="btn btn-success btn-sm">
+        <i class="bi bi-search me-1"></i>
+        Search
+    </button>
+</form>
