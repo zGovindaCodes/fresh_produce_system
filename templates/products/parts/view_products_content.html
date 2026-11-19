@@ -12,6 +12,9 @@
             <h2>Products</h2>
             <p>Products in this system</p>
         </div>
+        {% if permissions.search %}
+            <div class ="panel-head">
+            </div>
         {% if permissions.add %}
         <button
             type="button"
@@ -37,6 +40,7 @@
                 </tr>
             </thead>
             <tbody>
+                 
                 {% for product in products %}
                 <tr>
                     <td>{{ product.name }}</td>

@@ -1,3 +1,220 @@
-<html>
-    <h1> Add user</h1>
-</html>
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">PRODUCT MANAGEMENT</div>
+        <h1>Add Product</h1>
+        <p>Add a new product to your business inventory.</p>
+    </div>
+</div>
+
+<section class="panel">
+
+    <div class="panel-head">
+        <div>
+            <h2>Product Information</h2>
+            <p>Enter the details of the new product.</p>
+        </div>
+    </div>
+
+    <form
+        id="addProductForm"
+        method="POST"
+        action="{% url 'product:add_products' %}">
+
+        {% csrf_token %}
+
+        <div class="p-3 p-md-4">
+
+            <!-- Product Name -->
+            <div class="mb-3">
+                <label for="productName" class="form-label">
+                    Product Name
+                    <span class="text-danger">*</span>
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="productName"
+                    name="name"
+                    placeholder="e.g. Banana"
+                    maxlength="150"
+                    required>
+            </div>
+
+            <div class="row g-3">
+
+                <!-- SKU -->
+                <div class="col-md-6">
+                    <label for="productSKU" class="form-label">
+                        SKU
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="productSKU"
+                        name="sku"
+                        placeholder="e.g. BAN-001"
+                        required>
+                </div>
+
+                <!-- Category -->
+                <div class="col-md-6">
+                    <label for="productCategory" class="form-label">
+                        Category
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <select
+                        class="form-select"
+                        id="productCategory"
+                        name="category"
+                        required>
+
+                        <option value="">
+                            Select Category
+                        </option>
+
+                        {% for category in categories %}
+                        <option value="{{ category.id }}">
+                            {{ category.name }}
+                        </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <!-- Unit of Measurement -->
+                <div class="col-md-6">
+                    <label for="productUnit" class="form-label">
+                        Unit of Measurement
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <select
+                        class="form-select"
+                        id="productUnit"
+                        name="unit"
+                        required>
+
+                        <option value="">
+                            Select Unit
+                        </option>
+
+                        {% for unit in units %}
+                        <option value="{{ unit.id }}">
+                            {{ unit.name }}
+                        </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <!-- Selling Price -->
+                <div class="col-md-6">
+                    <label for="sellingPrice" class="form-label">
+                        Selling Price (GYD)
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="sellingPrice"
+                        name="selling_price"
+                        min="0"
+                        step="0.01"
+                        placeholder="e.g. 250.00"
+                        required>
+                </div>
+
+                <!-- Cost Price -->
+                <div class="col-md-6">
+                    <label for="costPrice" class="form-label">
+                        Cost Price (GYD)
+                    </label>
+
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="costPrice"
+                        name="cost_price"
+                        min="0"
+                        step="0.01"
+                        placeholder="e.g. 180.00">
+                </div>
+
+                <!-- Minimum Stock Level -->
+                <div class="col-md-6">
+                    <label for="minimumStock" class="form-label">
+                        Minimum Stock Level
+                    </label>
+
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="minimumStock"
+                        name="minimum_stock"
+                        min="0"
+                        step="0.01"
+                        placeholder="e.g. 10">
+                </div>
+
+            </div>
+
+            <!-- Description -->
+            <div class="mt-3 mb-3">
+                <label for="productDescription" class="form-label">
+                    Description
+                </label>
+
+                <textarea
+                    class="form-control"
+                    id="productDescription"
+                    name="description"
+                    rows="3"
+                    placeholder="Enter additional product details..."></textarea>
+            </div>
+
+            <!-- Active Status -->
+            <div class="form-check form-switch mb-4">
+                <input
+                    class="form-check-input"
+                    type="checkbox"
+                    role="switch"
+                    id="productActive"
+                    name="is_active"
+                    checked>
+
+                <label class="form-check-label" for="productActive">
+                    Product Active
+                </label>
+            </div>
+
+            <hr>
+
+            <!-- Form Actions -->
+            <div class="d-flex justify-content-end gap-2">
+
+                <button
+                    type="reset"
+                    class="btn btn-outline-secondary">
+                    Clear
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-success">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Save Product
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</section>
