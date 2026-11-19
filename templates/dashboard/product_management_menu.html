@@ -21,7 +21,7 @@
     {% endif %}
 
     {% if permissions.add %}
-    <a href="/inventory/products/add/"
+    <a href="{% url 'product:add_products' %}"
        class="submenu-link"
        data-ajax-page>
         <i class="bi bi-plus-circle"></i>

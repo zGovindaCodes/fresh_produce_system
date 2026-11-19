@@ -54,8 +54,8 @@ def add_products(request):
     #print("userP:", user_permissions)
 
     if request.headers.get("X-Requested-With") == "XMLHttpRequest":
-        template = "products/parts/view_products_content.html"
+        template = "products/parts/add_products_content.html"
     else:
-        template = "products/view_products.html"
+        template = "products/add_products.html"
 
     return render(request, template, context)
