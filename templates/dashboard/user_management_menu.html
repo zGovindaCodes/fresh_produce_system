@@ -1,0 +1,52 @@
+
+
+
+<div class="submenu-header">
+    <h6>User Management</h6>
+    <button type="button"
+            id="closeSubmenu"
+            class="btn btn-sm btn-light"
+            aria-label="Close submenu">
+        <i class="bi bi-x-lg"></i>
+    </button>
+</div>
+
+<nav class="submenu-links">
+
+    {% if permissions.view %}
+    <a href="{% url 'accounts:view_users' %}"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-list-ul"></i>
+        View Users
+    </a>
+    {% endif %}
+
+    {% if permissions.add %}
+    <a href="{% url 'accounts:add_user' %}"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-plus-circle"></i>
+        Add Users
+    </a>
+    {% endif %}
+
+    {% if permissions.edit %}
+    <a href="{% url 'accounts:view_users' %}"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-pencil-square"></i>
+        Edit Users
+    </a>
+    {% endif %}
+
+    {% if permissions.delete %}
+    <a href="{% url 'accounts:view_users' %}"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-trash"></i>
+        Delete Users
+    </a>
+    {% endif %}
+
+</nav>

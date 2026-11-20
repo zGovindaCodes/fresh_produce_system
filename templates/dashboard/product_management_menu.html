@@ -1,0 +1,50 @@
+
+<div class="submenu-header">
+    <h6>Product Management</h6>
+    <button type="button"
+            id="closeSubmenu"
+            class="btn btn-sm btn-light"
+            aria-label="Close submenu">
+        <i class="bi bi-x-lg"></i>
+    </button>
+</div>
+
+<nav class="submenu-links">
+
+    {% if permissions.view %}
+    <a href="{% url 'product:view_products' %}"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-list-ul"></i>
+        View Products
+    </a>
+    {% endif %}
+
+    {% if permissions.add %}
+    <a href="/inventory/products/add/"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-plus-circle"></i>
+        Add Product
+    </a>
+    {% endif %}
+
+    {% if permissions.edit %}
+    <a href="/inventory/products/"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-pencil-square"></i>
+        Edit Products
+    </a>
+    {% endif %}
+
+    {% if permissions.adjust_stock %}
+    <a href="/inventory/stock/adjust/"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-arrow-left-right"></i>
+        Stock Adjustments
+    </a>
+    {% endif %}
+
+</nav>

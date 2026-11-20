@@ -1,0 +1,67 @@
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">USER MANAGEMENT</div>
+        <h1>Delete User</h1>
+        <p>Permanently remove this user from your business.</p>
+    </div>
+</div>
+
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>Delete: {{ member.user.get_full_name|default:member.user.username }}</h2>
+            <p>This action cannot be undone.</p>
+        </div>
+    </div>
+
+    {% if permissions.delete %}
+    <div class="p-3">
+
+        <div class="alert alert-danger d-flex align-items-start gap-2">
+            <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+            <div>
+                <strong>Warning:</strong> You are about to permanently delete
+                <strong>{{ member.user.get_full_name|default:member.user.username }}</strong>
+                ({{ member.user.username }}).
+                {% if member.user.business_memberships.count <= 1 %}
+                    This user has no other business memberships and their account will also be deleted.
+                {% else %}
+                    This user will only be removed from this business.
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Full Name</dt>
+                    <dd class="col-sm-9">{{ member.user.get_full_name|default:"—" }}</dd>
+
+                    <dt class="col-sm-3">Username</dt>
+                    <dd class="col-sm-9">{{ member.user.username }}</dd>
+
+                    <dt class="col-sm-3">Email</dt>
+                    <dd class="col-sm-9">{{ member.user.email }}</dd>
+
+                    <dt class="col-sm-3">Role</dt>
+                    <dd class="col-sm-9">{{ member.get_role_display }}</dd>
+                </dl>
+            </div>
+        </div>
+
+        <form method="post" action="{% url 'accounts:delete_user' member.id %}">
+            {% csrf_token %}
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash me-1"></i> Yes, Delete User
+                </button>
+                <a href="{% url 'accounts:view_users' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+
+    </div>
+    {% else %}
+        <p class="text-muted p-3">You do not have permission to delete users.</p>
+    {% endif %}
+
+</section>

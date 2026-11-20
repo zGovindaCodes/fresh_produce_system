@@ -1,0 +1,91 @@
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">USER MANAGEMENT</div>
+        <h1>Edit User</h1>
+        <p>Update the details for this user.</p>
+    </div>
+</div>
+
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>Edit: {{ member.user.get_full_name|default:member.user.username }}</h2>
+            <p>Modify the user information and role below.</p>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} mx-3 mt-3">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% if permissions.edit %}
+    <form method="post" action="{% url 'accounts:edit_user' member.id %}" class="p-3">
+        {% csrf_token %}
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <label class="form-label">First Name</label>
+                <input type="text" name="first_name" class="form-control"
+                       placeholder="First name" value="{{ member.user.first_name }}">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Last Name</label>
+                <input type="text" name="last_name" class="form-control"
+                       placeholder="Last name" value="{{ member.user.last_name }}">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Username <span class="text-danger">*</span></label>
+                <input type="text" name="username" class="form-control"
+                       placeholder="Username" value="{{ member.user.username }}" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Email <span class="text-danger">*</span></label>
+                <input type="email" name="email" class="form-control"
+                       placeholder="Email address" value="{{ member.user.email }}" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Phone Number</label>
+                <input type="text" name="phone_number" class="form-control"
+                       placeholder="Phone number" value="{{ member.user.phone_number|default:'' }}">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Role <span class="text-danger">*</span></label>
+                <select name="role" class="form-select" required
+                        {% if member.role == 'owner' %}disabled{% endif %}>
+                    {% for value, label in roles %}
+                        <option value="{{ value }}"
+                            {% if member.role == value %}selected{% endif %}
+                            {% if value == 'owner' and not member.role == 'owner' %}disabled{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+                {% if member.role == 'owner' %}
+                    <input type="hidden" name="role" value="owner">
+                    <small class="text-muted">Owner role cannot be changed.</small>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-pencil-square me-1"></i> Save Changes
+            </button>
+            <a href="{% url 'accounts:view_users' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+
+    </form>
+    {% else %}
+        <p class="text-muted p-3">You do not have permission to edit users.</p>
+    {% endif %}
+
+</section>

@@ -1,0 +1,45 @@
+#
+# sets the permission for each role
+
+
+from .permissions import Permission as P
+
+
+ROLE_PERMISSIONS = {
+
+    "owner": set(P),
+
+    "manager": {
+        P.PRODUCT_VIEW,
+        P.PRODUCT_ADD,
+        P.PRODUCT_EDIT,
+        P.PRODUCT_ADJUST_STOCK,
+
+        P.INVENTORY_VIEW,
+        P.INVENTORY_ADD,
+        P.INVENTORY_EDIT,
+
+        P.SALES_VIEW,
+        P.SALES_CREATE,
+
+        P.POS_USE,
+
+        P.CUSTOMER_VIEW,
+        P.CUSTOMER_ADD,
+        P.CUSTOMER_EDIT,
+
+        P.REPORT_SALES,
+        P.REPORT_INVENTORY,
+
+        P.SETTINGS_VIEW,
+        P.SETTINGS_EDIT
+    },
+
+    "cashier": {
+        P.PRODUCT_VIEW,
+        P.POS_USE,
+        P.SALES_CREATE,
+        P.CUSTOMER_VIEW,
+        P.CUSTOMER_ADD
+    },
+}
