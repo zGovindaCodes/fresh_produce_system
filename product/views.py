@@ -59,10 +59,40 @@ def add_products(request):
         template = "products/add_products.html"
 
     return render(request, template, context)
+    
 
 
+def search_products(request):
 
+    search_query= request.GET.get("search_products", "").strip()
 
+    membership = get_active_membership(request)
+    
+    products = get_products_for_business(membership) #implement in services.py
+
+    user_permissions = get_module_permissions(membership, "PRODUCT")
+
+    if(not user_permissions['search']):
+        raise PermissionDenied
+    
+    else:
+
+        products = products.filter(name__icontains=search_query)
+
+        context = {
+            "products": products,
+            "membership": membership,
+            "business": membership.business,
+            "permissions": user_permissions
+        }
+        print("searched_returned:", products)
+
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            template = "products/parts/view_products_content.html"
+        else:
+            template = "products/view_products.html"
+
+        return render(request, template, context)
 
 
 

@@ -37,6 +37,7 @@ ROLE_PERMISSIONS = {
 
     "cashier": {
         P.PRODUCT_VIEW,
+        P.PRODUCT_SEARCH,
         P.POS_USE,
         P.SALES_CREATE,
         P.CUSTOMER_VIEW,
