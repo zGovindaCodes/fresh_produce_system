@@ -38,18 +38,44 @@ def view_products(request):
 @login_required
 def add_products(request):
 
-
     membership = get_active_membership(request)
+
+    products = get_products_for_business(membership)
+
+    if(request.POST.get("id","")):
+
+        add_product_form_values={
+
+        "name": request.POST.get("productName","").strip(),
+        "sku": request.POST.get("sku","").strip(),
+        "category": request.POST.get("category","").strip(),
+        "Unit_Of_Measure_id": request.POST.get("unit","").strip(),
+        "selling_price": request.POST.get("selling_price","").strip(),
+        "cost_price":  request.POST.get("cost_price","").strip(),
+        "reorder_level": request.POST.get("minimum_stock","").strip(),
+        "description": request.POST.get("description","").strip(),
+        "is_active": request.POST.get("is_active","").strip()
+
+        }
     
-    products = get_products_for_business(membership) #implement in services.py
 
     user_permissions = get_module_permissions(membership, "PRODUCT")
 
+    from dashboard.services import get_dashboard_menu_permissions
+    
+    menu_permissions = get_dashboard_menu_permissions(membership)
+
+    from .models import Category, UnitOfMeasure
+    categories = Category.objects.filter(pk__in=products.values("category_id"))
+    uom = UnitOfMeasure.objects.filter(pk__in=products.values("Unit_Of_Measure_id"))
+    
     context = {
+        "units": uom,
+        "categories":categories,
         "products": products,
         "membership": membership,
         "business": membership.business,
-        "permissions": user_permissions
+        "permissions": user_permissions | menu_permissions
     }
     #print("userP:", user_permissions)
 
@@ -78,13 +104,17 @@ def search_products(request):
     else:
 
         products = products.filter(name__icontains=search_query)
+        from dashboard.services import get_dashboard_menu_permissions
 
+        menu_permissions = get_dashboard_menu_permissions(membership)
         context = {
             "products": products,
             "membership": membership,
             "business": membership.business,
-            "permissions": user_permissions
+            "permissions": user_permissions | menu_permissions
+            #"menu_permissions": menu_permissions
         }
+        print("menu_Perms:", menu_permissions)
         print("searched_returned:", products)
 
         if request.headers.get("X-Requested-With") == "XMLHttpRequest":

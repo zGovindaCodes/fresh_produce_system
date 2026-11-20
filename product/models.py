@@ -63,7 +63,7 @@ class UnitOfMeasure(models.Model):
 
 
                             
-
+# update clasas diagram -> cost_price
     
 class Product(models.Model):
 
@@ -74,6 +74,7 @@ class Product(models.Model):
     category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name = "product_category")
     Unit_Of_Measure = models.ForeignKey(UnitOfMeasure, on_delete=models.CASCADE, related_name="uom")
     selling_price = models.DecimalField(max_digits=7, decimal_places=2)
+    cost_price = models.DecimalField(max_digits=7, decimal_places=2, default=0.00)
     reorder_level = models.DecimalField(max_digits= 4, decimal_places=2)
     is_active = models.BooleanField(default=True)   
 
