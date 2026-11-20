@@ -78,13 +78,17 @@ def search_products(request):
     else:
 
         products = products.filter(name__icontains=search_query)
+        from dashboard.services import get_dashboard_menu_permissions
 
+        menu_permissions = get_dashboard_menu_permissions(membership)
         context = {
             "products": products,
             "membership": membership,
             "business": membership.business,
-            "permissions": user_permissions
+            "permissions": user_permissions | menu_permissions
+            #"menu_permissions": menu_permissions
         }
+        print("menu_Perms:", menu_permissions)
         print("searched_returned:", products)
 
         if request.headers.get("X-Requested-With") == "XMLHttpRequest":
