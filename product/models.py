@@ -11,7 +11,11 @@ class Category(models.Model):
     name = models.CharField(max_length=50)
     is_active = models.BooleanField(default=True)
 
-    def clean():
+    class Meta: #Django spells categorys instead of categoriess
+        verbose_name="Category"
+        verbose_name_plural="Categories"
+
+    def clean(self):
         pass
 
     def deactivate(self):
@@ -32,7 +36,7 @@ class UnitOfMeasure(models.Model):
     dimension = models.CharField(max_length=100)
     precision = models.DecimalField(max_digits=9, decimal_places=4)
 
-    def __Str__(self):      
+    def __str__(self):      
         return self.name
 
     def clean(self):
@@ -46,13 +50,13 @@ class UnitOfMeasure(models.Model):
     class ScaleAdapter():
         pass
 
-        def read_weight():
+        def read_weight(self):
             pass
 
-        def tare():
+        def tare(self):
             pass
 
-        def check_weight():
+        def check_weight(self):
             pass
 
 

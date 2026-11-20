@@ -8,6 +8,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="{% static 'css/dashboard.css' %}" rel="stylesheet">
+  
   {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -16,15 +17,60 @@
       <a class="brand" href="{% url 'dashboard:index' %}"><span class="brand-mark">🌿</span><span>Fresh Produce<small>Inventory & POS</small></span></a>
       <div class="sidebar-heading">WORKSPACE</div>
       <nav class="nav flex-column gap-1">
-        <a class="nav-link {% if request.resolver_match.namespace == 'dashboard' %}active{% endif %}" href="{% url 'dashboard:index' %}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
-        {% if can_use_pos %}<span class="nav-link nav-pending" title="Connect to your existing sales/POS URL"><i class="bi bi-cart3"></i> Point of Sale <small>soon</small></span>{% endif %}
-        {% if can_see_inventory %}<span class="nav-link nav-pending"><i class="bi bi-box-seam"></i> Inventory <small>soon</small></span>{% endif %}
-        {% if can_see_inventory %}<span class="nav-link nav-pending"><i class="bi bi-truck"></i> Purchases <small>soon</small></span>{% endif %}
-        {% if can_see_financials %}<span class="nav-link nav-pending"><i class="bi bi-bar-chart"></i> Reports <small>soon</small></span>{% endif %}
-        {% if can_manage_business %}<span class="nav-link nav-pending"><i class="bi bi-people"></i> Users & Roles <small>soon</small></span>{% endif %}
+        <a class="nav-link {% if request.resolver_match.namespace == 'dashboard' %}active{% endif %}"
+            href="{% url 'dashboard:index' %}"
+            data-ajax-page>
+              <i class="bi bi-grid-1x2"></i>
+              Dashboard
+        </a>
+        {% comment %} {% if can_see_inventory %}<span class="nav-link nav-pending"><i class="bi bi-box-seam"></i> Inventory <small>soon</small></span>{% endif %} {% endcomment %}
+
+        {% if permissions.product_management %}
+          <a href="{% url 'dashboard:product_management_menu' %}" class="nav-link" data-module-menu="products"><i class="bi bi-box-seam"></i>Product Management<i class="bi bi-chevron-right ms-auto"></i></a>
+        {% endif %}
+
+        {% if permissions.user_management %}
+          <a href="{% url 'dashboard:user_management_menu' %}" class="nav-link" data-module-menu="products"><i class="bi bi-person"></i>User Management<i class="bi bi-chevron-right ms-auto"></i></a>
+        {% endif %}
+
+        {% if permissions.purchase_management %}
+          <a href="{% url 'dashboard:purchase_management_menu' %}" class="nav-link" data-module-menu="products"><i class="bi bi-cart-check-fill"></i>Purchase Management<i class="bi bi-chevron-right ms-auto"></i></a>
+        {% endif %}
+
+        {% if permissions.inventory_management %}
+          <a href="{% url 'dashboard:inventory_management_menu' %}" class="nav-link" data-module-menu="products"><i class="bi bi-receipt"></i>Inventory Management<i class="bi bi-chevron-right ms-auto"></i></a>
+        {% endif %}
+
+        {% if permissions.customer_management %}
+          <a href="{% url 'dashboard:customer_management_menu' %}" class="nav-link" data-module-menu="products"><i class="bi bi-person-hearts"></i>Customer Management<i class="bi bi-chevron-right ms-auto"></i></a>
+        {% endif %}
+
+        {% if permissions.sales_management %}
+          <a href="{% url 'dashboard:sales_management_menu' %}" class="nav-link" data-module-menu="products"><i class="bi bi-cash-coin"></i>Sales Management<i class="bi bi-chevron-right ms-auto"></i></a>
+        {% endif %}
+
+        {% if permissions.POS %}
+          <a href="{% url 'dashboard:pos_menu' %}" class="nav-link" data-module-menu="products"><i class="bi bi-upc-scan"></i>POS<i class="bi bi-chevron-right ms-auto"></i></a>
+        {% endif %}
+        
+        {% if permissions.reports %}
+          <a href="{% url 'dashboard:report_menu' %}" class="nav-link" data-module-menu="products"><i class="bi bi-graph-up-arrow"></i>Reports<i class="bi bi-chevron-right ms-auto"></i></a>
+        {% endif %}
+
+        {% if permissions.settings %}
+          <a href="{% url 'dashboard:settings_menu' %}" class="nav-link" data-module-menu="products"><i class="bi bi-gear"></i>Settings<i class="bi bi-chevron-right ms-auto"></i></a>
+        {% endif %}
+
+        
       </nav>
       <div class="sidebar-bottom"><div class="sidebar-note"><i class="bi bi-shield-check"></i> Business-scoped workspace</div></div>
     </aside>
+
+    <!--Secondary menu Items-->
+    <aside id="secondarySidebar" class="secondary-sidebar" aria-label="Module navigation" hidden>
+        <div id="secondaryMenuContent"></div>
+    </aside>
+
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
     <div class="main-column">
       <header class="topbar">
@@ -55,7 +101,7 @@
     </div>
 
     <!-- Logout Button -->
-    <form method="post" action="{% url 'logout' %}" class="m-0">
+    <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
         {% csrf_token %}
         <button type="submit" class="btn btn-outline-danger btn-sm">
             <i class="bi bi-box-arrow-right"></i>
@@ -66,7 +112,7 @@
 {% else %}
 
     <!-- Login Button -->
-    <a href="{% url 'login' %}" class="btn btn-success btn-sm">
+    <a href="{% url 'accounts:login' %}" class="btn btn-success btn-sm">
         <i class="bi bi-box-arrow-in-right"></i>
         Login
     </a>
@@ -74,15 +120,41 @@
 {% endif %}
 
       </header>
-      <main class="main-content">
-        {% if messages %}{% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>{% endfor %}{% endif %}
+      
+
+<main class="main-content">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div id="ajax-loading" class="d-none mb-3">
+        <div class="spinner-border text-success"
+             role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <div id="ajax-content">
         {% block content %}{% endblock %}
-      </main>
+    </div>
+
+</main>
+
+
     </div>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
   <script src="{% static 'js/dashboard.js' %}"></script>
+  <script src="{% static 'js/secondary_navigation.js' %}" defer></script>
   {% block extra_js %}{% endblock %}
+
+
+
 </body>
 </html>

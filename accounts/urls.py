@@ -2,6 +2,8 @@ from django.urls import path
 from django.contrib.auth import views as auth_views
 from . import views
 
+app_name = "accounts"
+
 urlpatterns = [
 
     path(
@@ -18,6 +20,8 @@ urlpatterns = [
         name='logout'
     ),
 
+    path('users/', views.view_users, name='view_users'),
+    path('users/add', views.add_user, name='add_user')
 
 ]   
 
