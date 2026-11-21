@@ -1,7 +1,6 @@
 
 
 
-
 <div class="submenu-header">
     <h6>User Management</h6>
     <button type="button"
@@ -28,12 +27,12 @@
        class="submenu-link"
        data-ajax-page>
         <i class="bi bi-plus-circle"></i>
-        Add users
+        Add Users
     </a>
     {% endif %}
 
     {% if permissions.edit %}
-    <a href="/accounts/edit_user/"
+    <a href="{% url 'accounts:view_users' %}"
        class="submenu-link"
        data-ajax-page>
         <i class="bi bi-pencil-square"></i>
@@ -42,7 +41,7 @@
     {% endif %}
 
     {% if permissions.delete %}
-    <a href="/accounts/delete_user/"
+    <a href="{% url 'accounts:view_users' %}"
        class="submenu-link"
        data-ajax-page>
         <i class="bi bi-trash"></i>

@@ -2,30 +2,83 @@
     <div>
         <div class="eyebrow">USER MANAGEMENT</div>
         <h1>Add A User</h1>
-        <p>Manage users belonging to your business.</p>
+        <p>Add a new user to your business.</p>
     </div>
 </div>
 
 <section class="panel">
     <div class="panel-head">
         <div>
-            <h2>Business Users</h2>
-            <p>Users with access to this system</p>
+            <h2>New User</h2>
+            <p>Fill in the details below to create a new user account.</p>
         </div>
     </div>
 
-    <div>
-        <h1>Place add user form elements here</h1>
-    </div>
-    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} mx-3 mt-3">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
 
-        {% if permissions.add %}
-        <!--@Esham williams add user_add form here -->
-        {% endif %}
+    {% if permissions.add %}
+    <form method="post" action="{% url 'accounts:add_user' %}" class="p-3">
+        {% csrf_token %}
 
+        <div class="row g-3">
 
-        <!--Django crispy forms tailwind css-->
-        
-    
+            <div class="col-md-6">
+                <label class="form-label">First Name</label>
+                <input type="text" name="first_name" class="form-control" placeholder="First name">
+            </div>
 
-   
+            <div class="col-md-6">
+                <label class="form-label">Last Name</label>
+                <input type="text" name="last_name" class="form-control" placeholder="Last name">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Username <span class="text-danger">*</span></label>
+                <input type="text" name="username" class="form-control" placeholder="Username" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Email <span class="text-danger">*</span></label>
+                <input type="email" name="email" class="form-control" placeholder="Email address" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Phone Number</label>
+                <input type="text" name="phone_number" class="form-control" placeholder="Phone number">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Role <span class="text-danger">*</span></label>
+                <select name="role" class="form-select" required>
+                    {% for value, label in roles %}
+                        {% if value != 'owner' %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Password <span class="text-danger">*</span></label>
+                <input type="password" name="password" class="form-control" placeholder="Password" required>
+            </div>
+
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-person-plus me-1"></i> Add User
+            </button>
+            <a href="{% url 'accounts:view_users' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+
+    </form>
+    {% else %}
+        <p class="text-muted p-3">You do not have permission to add users.</p>
+    {% endif %}
+
+</section>
