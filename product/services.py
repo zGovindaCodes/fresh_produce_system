@@ -34,12 +34,9 @@ def add_product_to_business():
 @transaction.atomic
 def update_product(membership, product, form):
 
-    check_user_access_permission(
-        membership,
-        Permission.PRODUCT_EDIT
-    )
+    check_user_access_permission(membership,Permission.PRODUCT_EDIT)
 
-    if product.business_id != membership.business_id:
+    if (product.business_id != membership.business_id):
         raise PermissionDenied(
             "You cannot modify this product."
         )

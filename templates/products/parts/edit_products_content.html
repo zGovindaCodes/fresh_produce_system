@@ -1,0 +1,304 @@
+
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">PRODUCT MANAGEMENT</div>
+        <h1>Update Product Details</h1>
+        <p>Edit {{ product.name }} in your business inventory.</p>
+    </div>
+</div>
+
+<section class="panel">
+
+    <div class="panel-head">
+        <div>
+            <h2>Product Information</h2>
+            <p>Update the details of this product.</p>
+        </div>
+    </div>
+
+    <form
+        id="editProductForm"
+        method="POST"
+        action="{% url 'product:edit_products' product.id %}">
+
+        {% csrf_token %}
+
+        <div class="p-3 p-md-4">
+
+            <!-- Form Errors -->
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <!-- Product Name -->
+            <div class="mb-3">
+                <label for="productName" class="form-label">
+                    Product Name
+                    <span class="text-danger">*</span>
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="productName"
+                    name="name"
+                    value="{{ form.name.value|default_if_none:'' }}"
+                    placeholder="e.g. Banana"
+                    maxlength="150"
+                    required>
+
+                {% for error in form.name.errors %}
+                <div class="text-danger small">
+                    {{ error }}
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="row g-3">
+
+                <!-- SKU -->
+                <div class="col-md-6">
+                    <label for="productSKU" class="form-label">
+                        SKU
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="productSKU"
+                        name="sku"
+                        value="{{ form.sku.value|default_if_none:'' }}"
+                        placeholder="e.g. BAN-001"
+                        required>
+
+                    {% for error in form.sku.errors %}
+                    <div class="text-danger small">
+                        {{ error }}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Category -->
+                <div class="col-md-6">
+                    <label for="productCategory" class="form-label">
+                        Category
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <select
+                        class="form-select"
+                        id="productCategory"
+                        name="category"
+                        required>
+
+                        <option value="">
+                            Select Category
+                        </option>
+
+                        {% for category in categories %}
+                        <option
+                            value="{{ category.id }}"
+                            {% if selected_category_id == category.id|stringformat:"s" %}selected="selected"{% endif %}>
+                            {{ category.name }}
+                        </option>
+                        {% endfor %}
+
+                    </select>
+
+                    {% for error in form.category.errors %}
+                    <div class="text-danger small">
+                        {{ error }}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Unit of Measurement -->
+                <div class="col-md-6">
+                    <label for="productUnit" class="form-label">
+                        Unit of Measurement
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <select
+                        class="form-select"
+                        id="productUnit"
+                        name="Unit_Of_Measure"
+                        required>
+
+                        <option value="">
+                            Select Unit
+                        </option>
+
+                        {% for unit in units %}
+                        <option
+                            value="{{ unit.id }}"
+                            {% if form.Unit_Of_Measure.value|stringformat:"s" == unit.id|stringformat:"s" %}
+                            selected
+                            {% endif %}>
+                            {{ unit.name }}
+                        </option>
+                        {% endfor %}
+
+                    </select>
+
+                    {% for error in form.Unit_Of_Measure.errors %}
+                    <div class="text-danger small">
+                        {{ error }}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Selling Price -->
+                <div class="col-md-6">
+                    <label for="sellingPrice" class="form-label">
+                        Selling Price (GYD)
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="sellingPrice"
+                        name="selling_price"
+                        value="{{ form.selling_price.value|default_if_none:'' }}"
+                        min="0"
+                        step="0.01"
+                        placeholder="e.g. 250.00"
+                        required>
+
+                    {% for error in form.selling_price.errors %}
+                    <div class="text-danger small">
+                        {{ error }}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Cost Price -->
+                <div class="col-md-6">
+                    <label for="costPrice" class="form-label">
+                        Cost Price (GYD)
+                    </label>
+
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="costPrice"
+                        name="cost_price"
+                        value="{{ form.cost_price.value|default_if_none:'' }}"
+                        min="0"
+                        step="0.01"
+                        placeholder="e.g. 180.00">
+
+                    {% for error in form.cost_price.errors %}
+                    <div class="text-danger small">
+                        {{ error }}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Minimum Stock Level -->
+                <div class="col-md-6">
+                    <label for="minimumStock" class="form-label">
+                        Minimum Stock Level
+                    </label>
+
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="minimumStock"
+                        name="reorder_level"
+                        value="{{ form.reorder_level.value|default_if_none:'' }}"
+                        min="0"
+                        step="0.01"
+                        placeholder="e.g. 10">
+
+                    {% for error in form.reorder_level.errors %}
+                    <div class="text-danger small">
+                        {{ error }}
+                    </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+
+            <!-- Description -->
+            <div class="mt-3 mb-3">
+                <label for="productDescription" class="form-label">
+                    Description
+                </label>
+
+                <textarea
+                    class="form-control"
+                    id="productDescription"
+                    name="description"
+                    rows="3"
+                    placeholder="Enter additional product details...">{{ form.description.value|default_if_none:'' }}</textarea>
+
+                {% for error in form.description.errors %}
+                <div class="text-danger small">
+                    {{ error }}
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Active Status -->
+            <div class="form-check form-switch mb-4">
+                <input
+                    class="form-check-input"
+                    type="checkbox"
+                    role="switch"
+                    id="productActive"
+                    name="is_active"
+                    {% if form.is_active.value %}checked{% endif %}>
+
+                <label class="form-check-label" for="productActive">
+                    Product Active
+                </label>
+
+                {% for error in form.is_active.errors %}
+                <div class="text-danger small">
+                    {{ error }}
+                </div>
+                {% endfor %}
+            </div>
+
+            <hr>
+
+            <!-- Form Actions -->
+            <div class="d-flex justify-content-end align-items-center gap-2">
+
+                {% if error_message %}
+                <div class="text-danger small me-auto">
+                    {{ error_message }}
+                </div>
+                {% endif %}
+
+                <!-- Cancel Button -->
+                <a
+                    href="{% url 'product:view_products' %}"
+                    class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle me-1"></i>
+                    Cancel
+                </a>
+
+                <!-- Save Changes Button -->
+                {% if permissions.edit %}
+                <button
+                    type="submit"
+                    class="btn btn-success">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Save Changes
+                </button>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </form>
+
+</section>

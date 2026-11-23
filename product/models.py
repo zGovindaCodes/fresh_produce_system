@@ -140,6 +140,7 @@ class Product(models.Model):
     selling_price = models.DecimalField(max_digits=7, decimal_places=2, validators=[MinValueValidator(Decimal("0.00"))])
     cost_price = models.DecimalField(max_digits=7, decimal_places=2, default=0.00, validators=[MinValueValidator(Decimal("0.00"))])
     reorder_level = models.DecimalField(max_digits= 7, decimal_places=2, validators=[MinValueValidator(Decimal("0.00"))])
+    description = models.TextField(blank=True, default="")
     is_active = models.BooleanField(default=True)   
 
     

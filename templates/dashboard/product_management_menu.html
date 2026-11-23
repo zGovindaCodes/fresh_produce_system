@@ -29,14 +29,16 @@
     </a>
     {% endif %}
 
+    {% comment %}
     {% if permissions.edit %}
-    <a href="/inventory/products/"
+    <a href=""
        class="submenu-link"
        data-ajax-page>
         <i class="bi bi-pencil-square"></i>
         Edit Products
     </a>
     {% endif %}
+    {% endcomment %}
 
     {% if permissions.adjust_stock %}
     <a href="/inventory/stock/adjust/"

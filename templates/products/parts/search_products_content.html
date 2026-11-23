@@ -10,9 +10,15 @@
             name="search_products"
             id="search_Products"
             placeholder="Search products"
-            aria-label="Search products">
+            aria-label="Search products"
+            data-autocomplete-url="{% url 'product:search_auto_complete' %}">
         <button type="submit" class="btn btn-success">
             Search
         </button>
+
+        <div id="searchSuggestions"
+             class="list-group position-absolute w-100 shadow d-none"
+             style="top:100%; left:0; z-index:1050;">
+        </div>
     </div>
 </form>
