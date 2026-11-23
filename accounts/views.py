@@ -20,7 +20,9 @@ def view_users(request):
 
     # 1 juust call get_module_permissions for whichever module: user, inventory, product...etc
     user_permissions = get_module_permissions(membership, "USER")
-
+    from dashboard.services import get_dashboard_menu_permissions
+        
+    menu_permissions = get_dashboard_menu_permissions(membership)
     ''' #2 tmw - use #1
     user_permissions = { 
         "view": membership.can(Permission.USER_VIEW),
@@ -34,7 +36,7 @@ def view_users(request):
         "users": users,
         "membership": membership,
         "business": membership.business,
-        "permissions": user_permissions
+        "permissions": user_permissions | menu_permissions
     }
     #print("userP:", user_permissions)
 
@@ -58,12 +60,15 @@ def add_user(request):
 
     # 1 juust call get_module_permissions for whichever module: user, inventory, product...etc
     user_permissions = get_module_permissions(membership, "USER")
-
+    from dashboard.services import get_dashboard_menu_permissions
+        
+    menu_permissions = get_dashboard_menu_permissions(membership)
+    
     context = {
         "users": users,
         "membership": membership,
         "business": membership.business,
-        "permissions": user_permissions
+        "permissions": user_permissions | menu_permissions
     }
     #print("userP:", user_permissions)
 
