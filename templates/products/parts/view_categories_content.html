@@ -1,0 +1,337 @@
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">PRODUCT MANAGEMENT</div>
+        <h1>View Categories</h1>
+        <p>Manage product categories belonging to your business.</p>
+    </div>
+</div>
+
+<section class="panel">
+
+    <div class="panel-head">
+
+        <div>
+            <h2>Categories</h2>
+            <p>Product categories in this system</p>
+        </div>
+
+        <!-- Category Search -->
+        {% if permissions.search %}
+
+        <form
+            method="get"
+            action="{% url 'product:view_categories' %}"
+            class="d-flex align-items-center"
+            role="search">
+
+            <div class="input-group input-group-sm">
+
+                <span class="input-group-text bg-white">
+                    <i class="bi bi-search"></i>
+                </span>
+
+                <input
+                    type="search"
+                    class="form-control"
+                    id="searchCategories"
+                    name="q"
+                    value="{{ search_query|default:'' }}"
+                    placeholder="Search categories"
+                    aria-label="Search categories">
+
+                <button
+                    type="submit"
+                    class="btn btn-outline-success">
+                    Search
+                </button>
+
+            </div>
+
+        </form>
+
+        {% endif %}
+
+        <!-- Add Category -->
+        {% if permissions.add %}
+
+        <button
+            type="button"
+            class="btn btn-success btn-sm"
+            data-bs-toggle="modal"
+            data-bs-target="#addCategoryModal">
+
+            <i class="bi bi-plus-circle me-1"></i>
+            Add Category
+
+        </button>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- Desktop Category Table -->
+    <div class="table-responsive d-none d-md-block">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead>
+                <tr>
+                    <th>Category Name</th>
+                    <th>Products</th>
+                    <th>Business</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for category in categories %}
+
+                <tr class="position-relative">
+
+                    <!-- Category Name -->
+                    <td>
+
+                        {% if permissions.edit %}
+
+                        <a
+                            href="{% url 'product:edit_category' category.id %}"
+                            class="stretched-link text-decoration-none fw-semibold text-body">
+
+                            {{ category.name }}
+
+                        </a>
+
+                        {% else %}
+
+                        <span class="fw-semibold">
+                            {{ category.name }}
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <!-- Number of Products -->
+                    <td>
+                        {{ category.product_count }}
+                    </td>
+
+                    <!-- Business -->
+                    <td>
+                        {{ category.business.name }}
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+
+                        {% if category.is_active %}
+
+                        <span class="badge bg-success">
+                            Active
+                        </span>
+
+                        {% else %}
+
+                        <span class="badge bg-secondary">
+                            Inactive
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <!-- Actions -->
+                    <td>
+
+                        <div class="d-flex gap-2">
+
+                            <!-- Modify Category -->
+                            {% if permissions.edit %}
+
+                            <a
+                                href="{% url 'product:edit_category' category.id %}"
+                                class="d-flex gap-2 position-relative btn btn-sm btn-outline-primary"
+                                style="z-index: 2;">
+
+                                <i class="bi bi-pencil-square"></i>
+                                Modify
+
+                            </a>
+
+                            {% endif %}
+
+
+                            <!-- Deactivate Category -->
+                            {% if permissions.delete and category.is_active %}
+
+                            <form
+                                method="post"
+                                action="{% url 'product:delete_category' category.id %}"
+                                onsubmit="return confirm('Are you sure you want to deactivate this category?');">
+
+                                {% csrf_token %}
+
+                                <button
+                                    type="submit"
+                                    class="d-flex gap-2 position-relative btn btn-sm btn-outline-danger"
+                                    style="z-index: 2;">
+
+                                    <i class="bi bi-trash"></i>
+                                    Delete
+
+                                </button>
+
+                            </form>
+
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td
+                        colspan="5"
+                        class="text-center text-muted py-4">
+
+                        No categories found.
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Mobile Category Cards -->
+    <div class="d-md-none p-3">
+
+        {% for category in categories %}
+
+        <div class="card mb-3 border rounded-3 shadow-sm">
+
+            <div class="card-body">
+
+                <!-- Category Header -->
+                <div class="d-flex justify-content-between align-items-start mb-3">
+
+                    <div>
+
+                        <h6 class="fw-bold mb-1">
+                            {{ category.name }}
+                        </h6>
+
+                        <small class="text-muted">
+                            {{ category.product_count }} Products
+                        </small>
+
+                    </div>
+
+                    {% if category.is_active %}
+
+                    <span class="badge bg-success">
+                        Active
+                    </span>
+
+                    {% else %}
+
+                    <span class="badge bg-secondary">
+                        Inactive
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+                <hr>
+
+                <!-- Category Details -->
+                <div class="mb-3">
+
+                    <small class="text-muted d-block">
+                        Business
+                    </small>
+
+                    <span>
+                        {{ category.business.name }}
+                    </span>
+
+                </div>
+
+                <!-- Mobile Actions -->
+                <div class="d-flex gap-2">
+
+                    {% if permissions.edit %}
+
+                    <a
+                        href="{% url 'product:edit_category' category.id %}"
+                        class="btn btn-outline-primary btn-sm flex-fill">
+
+                        <i class="bi bi-pencil-square"></i>
+                        Modify
+
+                    </a>
+
+                    {% endif %}
+
+
+                    {% if permissions.delete and category.is_active %}
+
+                    <form
+                        method="post"
+                        action="{% url 'product:delete_category' category.id %}"
+                        class="flex-fill d-flex"
+                        onsubmit="return confirm('Are you sure you want to deactivate this category?');">
+
+                        {% csrf_token %}
+
+                        <button
+                            type="submit"
+                            class="btn btn-outline-danger btn-sm w-100">
+
+                            <i class="bi bi-trash"></i>
+                            Delete
+
+                        </button>
+
+                    </form>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <p class="text-center text-muted py-4">
+            No categories found.
+        </p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- Reuse Existing Category Modal -->
+{% if permissions.add %}
+
+    {% include 'products/modals/add_category_modal.html' %}
+
+{% endif %}

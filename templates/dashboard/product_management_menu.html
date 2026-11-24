@@ -49,4 +49,22 @@
     </a>
     {% endif %}
 
+    {% if permissions.view %}
+    <a href="{% url 'product:view_categories' %}"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-plus-circle"></i>
+        Categories
+    </a>
+    {% endif %}
+
+    {% if permissions.view %}
+    <a href="{% url 'product:view_uom' %}"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-plus-circle"></i>
+        Units of Measure
+    </a>
+    {% endif %}
+
 </nav>

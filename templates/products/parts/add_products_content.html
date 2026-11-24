@@ -1,4 +1,7 @@
 
+{% include 'products/modals/add_category_modal.html' %}
+{% include 'products/modals/add_uom_modal.html' %}
+
 <div class="page-heading">
     <div>
         <div class="eyebrow">PRODUCT MANAGEMENT</div>
@@ -67,24 +70,39 @@
                         <span class="text-danger">*</span>
                     </label>
 
-                    <select
-                        class="form-select"
-                        id="productCategory"
-                        name="category"
-                        required>
+                    <div class="input-group">
 
-                        <option value="">
-                            Select Category
-                        </option>
+                        <select
+                            class="form-select"
+                            id="productCategory"
+                            name="category"
+                            required>
 
-                        {% for category in categories %}
-                        <option value="{{ category.id }}">
-                            {{ category.name }}
-                        </option>
-                        {% endfor %}
+                            <option value="">
+                                Select Category
+                            </option>
 
-                    </select>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}">
+                                {{ category.name }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-success"
+                            data-bs-toggle="modal"
+                            data-bs-target="#addCategoryModal"
+                            title="Add New Category">
+
+                            <i class="bi bi-plus-lg"></i>
+
+                        </button>
+                    </div>
                 </div>
+                
 
                 <!-- Unit of Measurement -->
                 <div class="col-md-6">
@@ -92,24 +110,37 @@
                         Unit of Measurement
                         <span class="text-danger">*</span>
                     </label>
+                    
+                    <div class="input-group">
+                        <select
+                            class="form-select"
+                            id="productUnit"
+                            name="Unit_Of_Measure"
+                            required>
 
-                    <select
-                        class="form-select"
-                        id="productUnit"
-                        name="Unit_Of_Measure"
-                        required>
+                            <option value="">
+                                Select Unit
+                            </option>
 
-                        <option value="">
-                            Select Unit
-                        </option>
+                            {% for unit in units %}
+                            <option value="{{ unit.id }}">
+                                {{ unit.name }}
+                            </option>
+                            {% endfor %}
 
-                        {% for unit in units %}
-                        <option value="{{ unit.id }}">
-                            {{ unit.name }}
-                        </option>
-                        {% endfor %}
+                        </select>
 
-                    </select>
+                        <button
+                            type="button"
+                            class="btn btn-outline-success"
+                            data-bs-toggle="modal"
+                            data-bs-target="#addUOMModal"
+                            title="Add New Unit of Measurement">
+
+                            <i class="bi bi-plus-lg"></i>
+
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Selling Price -->

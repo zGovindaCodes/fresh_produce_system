@@ -183,14 +183,14 @@
                 <div class="d-flex gap-2">
 
                     {% if permissions.edit %}
-                    <button
-                        type="button"
-                        class="btn btn-outline-primary btn-sm flex-fill"
-                        data-product-id="{{ product.id }}"
-                        data-action="modify-product">
-                        <i class="bi bi-pencil-square"></i>
-                        Modify
-                    </button>
+                            <a
+                                href="{% url 'product:edit_products' product.id %}"
+                                class="d-flex gap-2 position-relative btn btn-sm btn-outline-primary"
+                                style="z-index: 2;">
+
+                                <i class="bi bi-pencil-square"></i>
+                                Modify
+                            </a>
                     {% endif %}
 
                     <!-- CHANGE: Same delete endpoint as desktop -->

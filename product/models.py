@@ -136,7 +136,7 @@ class Product(models.Model):
     sku = models.CharField(max_length=16)
     business = models.ForeignKey(Business, on_delete=models.PROTECT, related_name = "product_business")
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name = "product_category")
-    Unit_Of_Measure = models.ForeignKey(UnitOfMeasure, on_delete=models.CASCADE, related_name="uom")
+    Unit_Of_Measure = models.ForeignKey(UnitOfMeasure, on_delete=models.PROTECT, related_name="uom")
     selling_price = models.DecimalField(max_digits=7, decimal_places=2, validators=[MinValueValidator(Decimal("0.00"))])
     cost_price = models.DecimalField(max_digits=7, decimal_places=2, default=0.00, validators=[MinValueValidator(Decimal("0.00"))])
     reorder_level = models.DecimalField(max_digits= 7, decimal_places=2, validators=[MinValueValidator(Decimal("0.00"))])

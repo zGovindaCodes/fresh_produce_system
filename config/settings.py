@@ -44,7 +44,8 @@ INSTALLED_APPS = [
     'accounts',
     'business',
     'product',
-    'dashboard'
+    'dashboard',
+    'supplier'
 ]
 
 MIDDLEWARE = [
@@ -147,3 +148,10 @@ AUTH_USER_MODEL = 'accounts.User'
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'dashboard:index'
 LOGOUT_REDIRECT_URL = 'accounts:login'
+
+
+from django.contrib.messages import constants as messages
+
+MESSAGE_TAGS = {
+    messages.ERROR: "danger",
+}
