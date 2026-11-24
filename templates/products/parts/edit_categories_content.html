@@ -1,0 +1,160 @@
+<div class="page-heading">
+
+    <div>
+        <div class="eyebrow">PRODUCT MANAGEMENT</div>
+
+        <h1>Edit Category</h1>
+
+        <p>
+            Modify an existing product category
+            belonging to your business.
+        </p>
+    </div>
+
+</div>
+
+<section class="panel">
+
+    <div class="panel-head">
+
+        <div>
+            <h2>Category Information</h2>
+            <p>Update the details of this category.</p>
+        </div>
+
+    </div>
+
+    <form
+        id="editCategoryForm"
+        method="POST"
+        action="{% url 'product:edit_category' category.id %}">
+
+        {% csrf_token %}
+
+        <div class="p-3 p-md-4">
+
+            <!-- General Form Errors -->
+            {% if form.non_field_errors %}
+
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+            </div>
+
+            {% endif %}
+
+
+            <!-- Category Name -->
+            <div class="mb-3">
+
+                <label for="categoryName" class="form-label">
+
+                    Category Name
+
+                    <span class="text-danger">*</span>
+
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control {% if form.name.errors %}is-invalid{% endif %}"
+                    id="categoryName"
+                    name="name"
+                    maxlength="50"
+                    value="{{ form.name.value|default_if_none:'' }}"
+                    required>
+
+                {% for error in form.name.errors %}
+
+                <div class="invalid-feedback">
+                    {{ error }}
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- Business -->
+            <div class="mb-3">
+
+                <label for="categoryBusiness" class="form-label">
+                    Business
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="categoryBusiness"
+                    value="{{ category.business.name }}"
+                    disabled>
+
+            </div>
+
+
+            <!-- Active Status -->
+            <div class="form-check form-switch mb-4">
+
+                <input
+                    type="checkbox"
+                    class="form-check-input {% if form.is_active.errors %}is-invalid{% endif %}"
+                    role="switch"
+                    id="categoryActive"
+                    name="is_active"
+                    {% if form.is_active.value %}checked{% endif %}>
+
+                <label
+                    class="form-check-label"
+                    for="categoryActive">
+
+                    Category Active
+
+                </label>
+
+                <div class="form-text">
+
+                    Inactive categories cannot be selected
+                    when adding new products.
+
+                </div>
+
+                {% for error in form.is_active.errors %}
+
+                <div class="text-danger small">
+                    {{ error }}
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <hr>
+
+
+            <!-- Form Actions -->
+            <div class="d-flex justify-content-end gap-2">
+
+                <a
+                    href="{% url 'product:view_categories' %}"
+                    class="btn btn-outline-secondary">
+
+                    Cancel
+
+                </a>
+
+                <button
+                    type="submit"
+                    class="btn btn-success">
+
+                    <i class="bi bi-check-circle me-1"></i>
+
+                    Save Changes
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</section>

@@ -1,0 +1,178 @@
+<div class="modal fade"
+     id="addUOMModal"
+     tabindex="-1"
+     aria-labelledby="addUOMModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <form
+                id="addUOMForm"
+                method="POST"
+                action="{% url 'product:add_uom' %}">
+
+                {% csrf_token %}
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title" id="addUOMModalLabel">
+                        Add Unit of Measurement
+                    </h5>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="row g-3">
+
+                        <!-- Unit Name -->
+                        <div class="col-md-6">
+
+                            <label for="uomName" class="form-label">
+                                Unit Name
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="uomName"
+                                name="name"
+                                maxlength="100"
+                                placeholder="e.g. Kilogram"
+                                required>
+
+                        </div>
+
+                        <!-- Unit Code -->
+                        <div class="col-md-6">
+
+                            <label for="uomCode" class="form-label">
+                                Unit Code
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control text-uppercase"
+                                id="uomCode"
+                                name="code"
+                                maxlength="5"
+                                placeholder="e.g. KG"
+                                required>
+
+                            <div class="form-text">
+                                Maximum 5 characters.
+                            </div>
+
+                        </div>
+
+                        <!-- Dimension -->
+                        <div class="col-12">
+
+                            <label for="uomDimension" class="form-label">
+                                Dimension
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <select
+                                class="form-select"
+                                id="uomDimension"
+                                name="dimension"
+                                required>
+
+                                <option value="">
+                                    Select Dimension
+                                </option>
+
+                                <option value="mass">
+                                    Mass
+                                </option>
+
+                                <option value="count">
+                                    Count
+                                </option>
+
+                                <option value="volume">
+                                    Volume
+                                </option>
+
+                                <option value="length">
+                                    Length
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- Precision -->
+                        <div class="col-12">
+
+                            <label for="uomPrecision" class="form-label">
+                                Precision
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="uomPrecision"
+                                name="precision"
+                                min="0.0001"
+                                max="99999.9999"
+                                step="0.0001"
+                                value="0.0100"
+                                required>
+
+                            <div class="form-text">
+                                Smallest increment used when
+                                rounding quantities.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div
+                        class="text-danger small mt-3"
+                        id="uomError">
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn btn-success">
+
+                        <i class="bi bi-check-circle me-1"></i>
+                        Save Unit
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

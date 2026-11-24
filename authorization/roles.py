@@ -14,6 +14,9 @@ ROLE_PERMISSIONS = {
         P.PRODUCT_ADD,
         P.PRODUCT_EDIT,
         P.PRODUCT_ADJUST_STOCK,
+        
+        P.CATEGORY_EDIT,
+        P.CATEGORY_DELETE,
 
         P.INVENTORY_VIEW,
         P.INVENTORY_ADD,
