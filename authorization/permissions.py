@@ -15,6 +15,15 @@ class Permission(StrEnum):
     PRODUCT_ADJUST_STOCK = "product.adjust_stock"
     PRODUCT_SEARCH= "product.search"
 
+    # purchases
+    PURCHASE_VIEW = "purchase.view"
+    PURCHASE_ADD = "purchase.add"
+    PURCHASE_EDIT = "purchase.edit"
+    PURCHASE_SEARCH = "purchase.search"
+    PURCHASE_ORDER = "purchase.order"
+    PURCHASE_CANCEL = "purchase.cancel"
+    PURCHASE_RECEIVE = "purchase.receive"
+
     # categories
     CATEGORY_DELETE = "category.delete"
     CATEGORY_EDIT = "category.edit"
