@@ -1,0 +1,34 @@
+<div class="submenu-header">
+    <h6>Sales Management</h6>
+    <button type="button"
+            id="closeSubmenu"
+            class="btn btn-sm btn-light"
+            aria-label="Close submenu">
+        <i class="bi bi-x-lg"></i>
+    </button>
+</div>
+
+<nav class="submenu-links">
+    {% if permissions.view %}
+    <a href="{% url 'sales:sale_list' %}"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-list-ul"></i>
+        View Sales
+    </a>
+
+    <a href="{% url 'sales:pos' %}"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-upc-scan"></i>
+        Point of Sale
+    </a>
+
+    <a href="{% url 'sales:customer_list' %}"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-person-hearts"></i>
+        Customers
+    </a>
+    {% endif %}
+</nav>

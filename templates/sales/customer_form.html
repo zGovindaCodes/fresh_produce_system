@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}{% if customer %}Edit{% else %}Add{% endif %} Customer{% endblock %}
+{% block content %}{% include 'sales/parts/customer_form_content.html' %}{% endblock %}

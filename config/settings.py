@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'product',
     'dashboard',
     'supplier',
+    'sales',
     'purchase'
 ]
 
