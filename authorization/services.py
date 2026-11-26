@@ -57,14 +57,13 @@ def check_user_access_permission(membership, permission):
     #membership = get_active_membership(request)
 
     if membership is None:
-        raise PermissionDenied(
-            "No active business membership."
-        )
+        raise PermissionDenied("No active business membership.")
+
+    if permission is None:
+        raise PermissionDenied("No Permissions configured")
 
     if not membership.can(permission):
-        raise PermissionDenied(
-            "You do not have permission to access this."
-        )
+        raise PermissionDenied("You do not have permission to access this.")
 
     return True
         

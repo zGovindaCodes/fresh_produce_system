@@ -1,0 +1,55 @@
+<tr class="purchase-item-row">
+
+    <td>
+
+        {% for hidden in item_form.hidden_fields %}
+            {{ hidden }}
+        {% endfor %}
+
+        {{ item_form.product }}
+
+        {{ item_form.product.errors }}
+
+        {{ item_form.non_field_errors }}
+
+    </td>
+
+    <td>
+
+        {{ item_form.quantity_ordered }}
+
+        {{ item_form.quantity_ordered.errors }}
+
+    </td>
+
+    <td>
+
+        {{ item_form.unit_cost }}
+
+        {{ item_form.unit_cost.errors }}
+
+    </td>
+
+    <td class="line-total">
+
+        0.00
+
+    </td>
+
+    <td>
+
+        <div class="d-none">
+            {{ item_form.DELETE }}
+        </div>
+
+        <button type="button"
+                class="btn btn-sm btn-outline-danger"
+                data-action="remove-purchase-item">
+
+            <i class="bi bi-trash"></i>
+
+        </button>
+
+    </td>
+
+</tr>

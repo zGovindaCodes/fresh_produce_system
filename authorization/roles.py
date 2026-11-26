@@ -35,7 +35,15 @@ ROLE_PERMISSIONS = {
         P.REPORT_INVENTORY,
 
         P.SETTINGS_VIEW,
-        P.SETTINGS_EDIT
+        P.SETTINGS_EDIT,
+
+        P.PURCHASE_CANCEL,
+        P.PURCHASE_ADD,
+        P.PURCHASE_EDIT,
+        P.PURCHASE_RECEIVE,
+        P.PURCHASE_SEARCH,
+        P.PURCHASE_VIEW, 
+        P.PURCHASE_ORDER
     },
 
     "cashier": {
