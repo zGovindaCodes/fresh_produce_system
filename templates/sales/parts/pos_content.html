@@ -1,0 +1,274 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Point of Sale</h2>
+        <div class="text-muted">Create a new sale</div>
+    </div>
+
+    <a class="btn btn-outline-secondary" href="{% url 'sales:sale_list' %}">
+        Sales
+    </a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <label class="form-label" for="posSearch">Search product</label>
+                <input id="posSearch"
+                       class="form-control"
+                       placeholder="Name or SKU">
+
+                <div id="searchSuggestions" class="list-group d-none mt-1"></div>
+
+                <div class="table-responsive mt-3">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th class="text-end">Price</th>
+                                <th style="width: 100px">Qty</th>
+                                <th class="text-end">Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="cartRows"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body">
+                <label class="form-label" for="customerId">Customer</label>
+                <select id="customerId" class="form-select">
+                    <option value="">Walk-in customer</option>
+                    {% for customer in customers %}
+                        <option value="{{ customer.id }}">{{ customer.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <label class="form-label mt-3" for="discount">Discount</label>
+                <input id="discount"
+                       type="number"
+                       min="0"
+                       step="0.01"
+                       value="0"
+                       class="form-control">
+
+                <label class="form-label mt-3" for="taxRate">Tax %</label>
+                <input id="taxRate"
+                       type="number"
+                       min="0"
+                       step="0.01"
+                       value="0"
+                       class="form-control">
+
+                <label class="form-label mt-3" for="amountPaid">Amount paid</label>
+                <input id="amountPaid"
+                       type="number"
+                       min="0"
+                       step="0.01"
+                       value="0"
+                       class="form-control">
+
+                <hr>
+
+                <div class="d-flex justify-content-between fs-5">
+                    <strong>Total</strong>
+                    <strong id="cartTotal">0.00</strong>
+                </div>
+
+                <button id="checkoutBtn" class="btn btn-success w-100 mt-3">
+                    Complete Sale
+                </button>
+
+                <div id="checkoutError" class="text-danger mt-2"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const products = [
+        {% for p in products %}
+            {
+                id: '{{ p.id }}',
+                name: '{{ p.name|escapejs }}',
+                sku: '{{ p.sku|escapejs }}',
+                price: '{{ p.selling_price }}'
+            }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const cart = new Map();
+
+    function recalc() {
+        let total = 0;
+
+        document.querySelectorAll('[data-line-total]').forEach((element) => {
+            total += parseFloat(element.dataset.lineTotal || 0);
+        });
+
+        const discount = parseFloat(document.getElementById('discount').value || 0);
+        const tax = parseFloat(document.getElementById('taxRate').value || 0);
+
+        total = Math.max(0, total - discount) * (1 + tax / 100);
+
+        document.getElementById('cartTotal').textContent = total.toFixed(2);
+    }
+
+    document.getElementById('posSearch').addEventListener('input', (event) => {
+    const query = event.target.value.trim().toLowerCase();
+    const dropdown = document.getElementById("searchSuggestions");
+
+    // 1. Always reset and hide the dropdown first on every keystroke
+    dropdown.innerHTML = '';
+    dropdown.classList.add("d-none");
+
+    // 2. Stop early if the query is shorter than 4 characters
+    if (query.length < 2) {
+        return;
+    }
+
+    const matchingProducts = products.filter((item) =>
+        item.name.toLowerCase().includes(query) ||
+        item.sku.toLowerCase().includes(query)
+    );
+
+    if (matchingProducts.length > 0) {
+        for (const product of matchingProducts) {
+            // Create each button properly so every suggestion can be clicked
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'list-group-item list-group-item-action';
+            button.textContent = `${product.name} (${product.sku}) - $${product.price}`;
+
+            // Add the clicked product to the cart
+            button.onclick = () => {
+                if (!cart.has(product.id)) {
+                    cart.set(product.id, {
+                        ...product,
+                        quantity: 1
+                    });
+                }
+                
+                dropdown.classList.add("d-none");
+                dropdown.innerHTML = '';
+                event.target.value = '';
+                renderCart();
+            };
+
+            dropdown.appendChild(button);
+        }
+
+        dropdown.classList.remove("d-none");
+    }
+});
+    function renderCart() {
+        const body = document.getElementById('cartRows');
+        body.innerHTML = '';
+
+        cart.forEach((product, productId) => {
+            const row = document.createElement('tr');
+            const lineTotal = parseFloat(product.price) * parseFloat(product.quantity || 0);
+
+            row.innerHTML = `
+                <td>
+                    ${product.name}
+                    <div class="small text-muted">${product.sku}</div>
+                </td>
+                <td class="text-end">${product.price}</td>
+                <td>
+                    <input type="number"
+                           min="0.0001"
+                           step="0.0001"
+                           value="${product.quantity}"
+                           class="form-control form-control-sm qty">
+                </td>
+                <td class="text-end" data-line-total="${lineTotal.toFixed(2)}">
+                    ${lineTotal.toFixed(2)}
+                </td>
+                <td>
+                    <button type="button" class="btn btn-sm btn-outline-danger remove">
+                        ×
+                    </button>
+                </td>
+            `;
+
+            row.querySelector('.qty').oninput = (event) => {
+                product.quantity = event.target.value || '0';
+
+                const updatedTotal = parseFloat(product.price)
+                    * parseFloat(product.quantity || 0);
+                const totalCell = row.querySelector('[data-line-total]');
+
+                totalCell.dataset.lineTotal = updatedTotal.toFixed(2);
+                totalCell.textContent = updatedTotal.toFixed(2);
+                recalc();
+            };
+
+            row.querySelector('.remove').onclick = () => {
+                cart.delete(productId);
+                renderCart();
+            };
+
+            body.appendChild(row);
+        });
+
+        recalc();
+    }
+
+    document.getElementById('discount').oninput = recalc;
+    document.getElementById('taxRate').oninput = recalc;
+
+    document.getElementById('checkoutBtn').onclick = async () => {
+        const items = [...cart.values()].map((product) => ({
+            product_id: product.id,
+            quantity: product.quantity,
+            unit_price: product.price
+        }));
+
+        if (!items.length) {
+            document.getElementById('checkoutError').textContent = 'Add at least one product.';
+            return;
+        }
+
+        const amountPaid = document.getElementById('amountPaid').value;
+
+        const response = await fetch(location.href, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                items,
+                customer_id: document.getElementById('customerId').value,
+                discount: document.getElementById('discount').value,
+                tax_rate: document.getElementById('taxRate').value,
+                amount_paid: amountPaid,
+                payments: [
+                    {
+                        method: 'cash',
+                        amount: amountPaid
+                    }
+                ]
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            const detailUrl = '{% url "sales:sale_detail" "00000000-0000-0000-0000-000000000000" %}';
+            window.location.href = detailUrl.replace(
+                '00000000-0000-0000-0000-000000000000',
+                data.sale_id
+            );
+        } else {
+            document.getElementById('checkoutError').textContent
+                = data.error || 'Unable to complete sale.';
+        }
+    };
+</script>
