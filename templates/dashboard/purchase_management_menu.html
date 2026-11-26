@@ -18,4 +18,13 @@
     </a>
     {% endif %}
 
+    {% if permissions.view %}
+    <a href="{% url 'purchase:view_purchase_orders' %}"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-bag-check"></i>
+        Purchase Orders
+    </a>
+    {% endif %}
+
 </nav>

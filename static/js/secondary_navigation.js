@@ -266,3 +266,13 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 });
+
+const purchaseForm = document.getElementById(
+    "purchaseOrderForm"
+);
+
+if (purchaseForm) {
+
+    calculatePurchaseTotal(purchaseForm);
+
+}

@@ -1,0 +1,130 @@
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">PURCHASE MANAGEMENT</div>
+        <h1>View Purchase Orders</h1>
+        <p>Review purchase orders for this business.</p>
+    </div>
+</div>
+
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>Purchase Orders</h2>
+            <p>Orders placed with suppliers</p>
+        </div>
+
+        {% if permissions.add %}
+        <a href="{% url 'purchase:add_purchase_order' %}"
+           class="btn btn-success btn-sm"
+           data-ajax-page>
+            <i class="bi bi-plus-circle me-1"></i>
+            Create Purchase Order
+        </a>
+        {% endif %}
+
+        {% if permissions.view %}
+        <form method="get"
+              action="{% url 'purchase:view_purchase_orders' %}"
+              class="d-flex gap-2 align-items-center"
+              role="search">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="search"
+                       class="form-control"
+                       name="q"
+                       value="{{ search_query|default:'' }}"
+                       placeholder="Search orders"
+                       aria-label="Search purchase orders">
+            </div>
+            <select name="status"
+                    class="form-select form-select-sm"
+                    aria-label="Filter by status"
+                    onchange="this.form.submit()">
+                <option value="">All statuses</option>
+                {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if status == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-outline-success btn-sm">Search</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="table-responsive d-none d-md-block">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Supplier</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Created By</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in purchase_orders %}
+                <tr>
+                    <td class="fw-semibold">PO-{{ order.id }}</td>
+                    <td>{{ order.supplier_id.name }}</td>
+                    <td>{{ order.items.count }}</td>
+                    <td>{{ order.total_amount }}</td>
+                    <td>
+                        {% if order.status == "RECEIVED" %}
+                            <span class="badge bg-success">{{ order.get_status_display }}</span>
+                        {% elif order.status == "CANCELLED" %}
+                            <span class="badge bg-danger">{{ order.get_status_display }}</span>
+                        {% elif order.status == "PARTIAL" %}
+                            <span class="badge bg-info">{{ order.get_status_display }}</span>
+                        {% elif order.status == "ORDERED" %}
+                            <span class="badge bg-primary">{{ order.get_status_display }}</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ order.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ order.created_at|date:"M d, Y" }}</td>
+                    <td>{{ order.created_by.get_full_name|default:order.created_by.username }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        No purchase orders found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-md-none p-3">
+        {% for order in purchase_orders %}
+        <div class="card mb-3 border rounded-3 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="fw-bold mb-0">PO-{{ order.id }}</h6>
+                    <span class="badge
+                        {% if order.status == 'RECEIVED' %}bg-success
+                        {% elif order.status == 'CANCELLED' %}bg-danger
+                        {% elif order.status == 'PARTIAL' %}bg-info
+                        {% elif order.status == 'ORDERED' %}bg-primary
+                        {% else %}bg-secondary{% endif %}">
+                        {{ order.get_status_display }}
+                    </span>
+                </div>
+                <hr class="my-2">
+                <div class="mb-1"><small class="text-muted">Supplier</small><div>{{ order.supplier_id.name }}</div></div>
+                <div class="mb-1"><small class="text-muted">Items</small><div>{{ order.items.count }}</div></div>
+                <div class="mb-1"><small class="text-muted">Total</small><div>{{ order.total_amount }}</div></div>
+                <div><small class="text-muted">Created</small><div>{{ order.created_at|date:"M d, Y" }}</div></div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-center text-muted py-4">No purchase orders found.</p>
+        {% endfor %}
+    </div>
+</section>

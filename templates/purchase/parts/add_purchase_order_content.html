@@ -1,0 +1,175 @@
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">
+            PURCHASE MANAGEMENT
+        </div>
+
+        <h1>Create Purchase Order</h1>
+
+        <p>
+            Add a supplier and products to order.
+        </p>
+    </div>
+</div>
+
+<section class="panel">
+
+    <div class="panel-head">
+
+        <div>
+            <h2>Purchase Order Details</h2>
+            <p>New pending purchase order</p>
+        </div>
+
+    </div>
+
+    <form method="post"
+          id="purchaseOrderForm"
+          action="{% url 'purchase:add_purchase_order' %}"
+          class="p-4">
+
+        {% csrf_token %}
+        {{ formset.management_form }}
+        
+        {% if form.non_field_errors %}
+
+        <div class="alert alert-danger">
+
+            {{ form.non_field_errors }}
+
+        </div>
+
+        {% endif %}
+
+
+        {% if formset.non_form_errors %}
+
+        <div class="alert alert-danger">
+
+            {{ formset.non_form_errors }}
+
+        </div>
+
+        {% endif %}
+
+        <!-- Form content goes here -->
+
+         <div class="mb-4">
+
+            <label for="{{ form.supplier.id_for_label }}"
+                class="form-label">
+
+                Supplier
+
+            </label>
+
+            {{ form.supplier }}
+
+            {% if form.supplier.errors %}
+
+                <div class="text-danger small">
+
+                    {{ form.supplier.errors }}
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <div class="d-flex justify-content-between
+            align-items-center mb-3">
+
+            <h5>Order Items</h5>
+
+            <button type="button"
+                    class="btn btn-outline-success btn-sm"
+                    data-action="add-purchase-item">
+
+                <i class="bi bi-plus-circle"></i>
+
+                Add Product
+
+            </button>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity Ordered</th>
+                        <th>Unit Cost</th>
+                        <th>Subtotal</th>
+                        <th>Remove</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="purchaseOrderItems">
+
+                    {% for item_form in formset %}
+
+                        {% include "purchase/parts/purchase_order_item_row.html" with item_form=item_form %}
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <template id="emptyPurchaseItemForm">
+
+            {% include "purchase/parts/purchase_order_item_row.html" with item_form=formset.empty_form %}
+
+        </template>
+
+        <div class="d-flex justify-content-end mt-3">
+
+            <h4>
+
+                Total: GYD $
+
+                <span id="purchaseOrderTotal">
+                    0.00
+                </span>
+
+            </h4>
+
+        </div>
+
+
+        <div class="d-flex gap-2 justify-content-end mt-4">
+
+            <a href="{% url 'purchase:view_purchase_orders' %}"
+            class="btn btn-outline-secondary"
+            data-ajax-page>
+
+                Cancel
+
+            </a>
+
+            <button type="submit"
+                    class="btn btn-success">
+
+                <i class="bi bi-check-circle me-1"></i>
+
+                Create Purchase Order
+
+            </button>
+
+        </div>
+
+
+
+
+    </form>
+
+</section>
