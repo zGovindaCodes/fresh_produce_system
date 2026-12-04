@@ -32,6 +32,19 @@ document.addEventListener("submit", async function (event) {
 
     }
 
+    if (form.id === "addCustomerForm") {
+
+        event.preventDefault();
+
+        await saveModalItem(
+            form,
+            "customerId",
+            "addCustomerModal",
+            "customerError"
+        );
+
+    }
+
 });
 
 
@@ -49,7 +62,13 @@ async function saveModalItem(
     const submitButton = form.querySelector('[type="submit"]');
 
     errorElement.textContent = "";
+    errorElement.classList.add("d-none");
     submitButton.disabled = true;
+
+    const showError = (message) => {
+        errorElement.textContent = message;
+        errorElement.classList.remove("d-none");
+    };
 
     try {
 
@@ -69,8 +88,9 @@ async function saveModalItem(
         // Handle permission errors
         if (response.status === 403) {
 
-            errorElement.textContent =
-                "You do not have permission to perform this action.";
+            showError(
+                "You do not have permission to perform this action."
+            );
 
             return;
         }
@@ -83,8 +103,7 @@ async function saveModalItem(
         // Display validation errors
         if (!response.ok || !data.success) {
 
-            errorElement.textContent =
-                data.error || "Unable to save.";
+            showError(data.error || "Unable to save.");
 
             return;
         }
@@ -129,8 +148,9 @@ async function saveModalItem(
 
         console.error("Error saving item:", error);
 
-        errorElement.textContent =
-            "An unexpected error occurred. Please try again.";
+        showError(
+            "An unexpected error occurred. Please try again."
+        );
 
     } finally {
 

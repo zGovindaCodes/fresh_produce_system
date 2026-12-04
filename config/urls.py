@@ -24,7 +24,6 @@ urlpatterns = [
     path('product/',include('product.urls')),
     path('purchase/', include('supplier.urls')),
     path('sales/', include('sales.urls')),
-   
     path('supplier/', include('supplier.urls')),
     path('purchase/', include('purchase.urls')),
     

@@ -1,10 +1,13 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
 from . import views
+from dashboard.views import LandingPageView
 
 app_name = "accounts"
 
 urlpatterns = [
+
+    path('', LandingPageView.as_view(), name='landing_page'),
 
     path(
         'login/', auth_views.LoginView.as_view(
@@ -21,7 +24,7 @@ urlpatterns = [
     ),
 
     path('users/', views.view_users, name='view_users'),
-    path('users/add', views.add_user, name='add_user')
+    path('users/add', views.add_user, name='add_user'),
 
 ]   
 

@@ -1,17 +1,17 @@
 
 from django.views.generic import TemplateView
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-from django.shortcuts import render
+#from django.contrib.auth.decorators import login_required
+#from django.core.exceptions import PermissionDenied
+#from django.shortcuts import render
 
-from business.models import BusinessMembership
-from django.http import HttpResponseForbidden
-from business.services import get_active_membership
+#from business.models import BusinessMembership
+#from django.http import HttpResponseForbidden
+#from business.services import get_active_membership
 
 from authorization.mixins import BusinessPermissionMixin
 from authorization.permissions import Permission
 
-import logging
+#import logging
 
 # https://docs.djangoproject.com/en/6.1/ref/class-based-views/base/#:~:text=TemplateView
 
@@ -38,7 +38,14 @@ class BaseMenuView(BusinessPermissionMixin, TemplateView):
         )
 
         return context
+    
+class LandingPageView(TemplateView):
 
+    template_name = "landing/index.html"
+
+    
+    
+    
 
 class DashboardView(BaseMenuView):
 

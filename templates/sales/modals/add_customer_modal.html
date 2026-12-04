@@ -1,0 +1,83 @@
+<div class="modal fade"
+     id="addCustomerModal"
+     tabindex="-1"
+     aria-labelledby="addCustomerModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <form id="addCustomerForm"
+                  method="post"
+                  action="{% url 'sales:customer_add' %}">
+                {% csrf_token %}
+
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title" id="addCustomerModalLabel">Add customer</h5>
+                        <p class="text-muted small mb-0">Save a customer and select them for this sale.</p>
+                    </div>
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div id="customerError"
+                         class="alert alert-danger d-none"
+                         role="alert"
+                         aria-live="polite"></div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.name.id_for_label }}">Name</label>
+                        {{ form.name }}
+                        {% for error in form.name.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.phone.id_for_label }}">Phone</label>
+                        {{ form.phone }}
+                        {% for error in form.phone.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.email.id_for_label }}">Email</label>
+                        {{ form.email }}
+                        {% for error in form.email.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.address.id_for_label }}">Address</label>
+                        {{ form.address }}
+                        {% for error in form.address.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <input type="hidden" name="is_active" value="on">
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-person-plus me-1"></i>
+                        Add customer
+                    </button>
+                </div>
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

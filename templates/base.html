@@ -14,11 +14,11 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar" aria-label="Main navigation">
-      <a class="brand" href="{% url 'dashboard:index' %}"><span class="brand-mark">🌿</span><span>Fresh Produce<small>Inventory & POS</small></span></a>
+      <a class="brand" href="{% url 'dashboard:dashboard_index' %}"><span class="brand-mark">🌿</span><span>Fresh Produce<small>Inventory & POS</small></span></a>
       <div class="sidebar-heading">WORKSPACE</div>
       <nav class="nav flex-column gap-1">
         <a class="nav-link {% if request.resolver_match.namespace == 'dashboard' %}active{% endif %}"
-            href="{% url 'dashboard:index' %}"
+            href="{% url 'dashboard:dashboard_index' %}"
             data-ajax-page>
               <i class="bi bi-grid-1x2"></i>
               Dashboard
@@ -50,7 +50,7 @@
         {% endif %}
 
         {% if permissions.POS %}
-          <a href="{% url 'dashboard:pos_menu' %}" class="nav-link" data-module-menu="products"><i class="bi bi-upc-scan"></i>POS<i class="bi bi-chevron-right ms-auto"></i></a>
+          <a href="{% url 'sales:pos' %}" class="nav-link"  data-ajax-page><i class="bi bi-upc-scan"></i>POS<i class="bi bi-chevron-right ms-auto"></i></a>
         {% endif %}
         
         {% if permissions.reports %}
@@ -78,7 +78,7 @@
         <div class="topbar-title d-none d-sm-block">Fresh Produce Management</div>
         <div class="topbar-right">
           {% if memberships %}
-          <form method="get" action="{% url 'dashboard:index' %}" class="business-switch">
+          <form method="get" action="{% url 'dashboard:dashboard_index' %}" class="business-switch">
             <label class="visually-hidden" for="businessSelect">Business</label>
             <i class="bi bi-shop"></i>
             <select id="businessSelect" name="business" onchange="this.form.submit()">

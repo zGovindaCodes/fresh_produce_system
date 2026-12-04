@@ -5,8 +5,9 @@ from . import views
 app_name= 'dashboard'
 
 urlpatterns = [
+    path('', views.LandingPageView.as_view(), name='landing_index'),
 
-    path('',views.DashboardView.as_view(), name='index'),
+    path('dashboard/',views.DashboardView.as_view(), name='dashboard_index'),
 
     ##product management menu
     path('menu/products', views.ProductManagementView.as_view(), name='product_management_menu'),
