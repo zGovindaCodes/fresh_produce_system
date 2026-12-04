@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from django.http import JsonResponse
 from django.db import IntegrityError, transaction
+from django.db.models import ProtectedError
 from django.db.models import Q
 from django.urls import reverse
 
@@ -521,11 +522,112 @@ class UnitOfMeasureCreateView(ProductBaseView):
         }, status=400)
 
 class UnitOfMeasureEditView(ProductBaseView):
-    pass
+
+    def get_unit(self, uom_id):
+
+        return get_object_or_404(
+            UnitOfMeasure,
+            id=uom_id
+        )
+
+    def render_form(self, form, unit):
+
+        return self.render_page(
+            "products/edit_uom.html",
+            "products/parts/edit_uom_content.html",
+            form=form,
+            unit=unit
+        )
+
+    def get(self, request, uom_id):
+
+        self.check_permission("edit")
+
+        unit = self.get_unit(uom_id)
+
+        form = UnitOfMeasureForm(instance=unit)
+
+        return self.render_form(form, unit)
+
+    def post(self, request, uom_id):
+
+        self.check_permission("edit")
+
+        unit = self.get_unit(uom_id)
+
+        form = UnitOfMeasureForm(
+            request.POST,
+            instance=unit
+        )
+
+        if form.is_valid():
+
+            try:
+
+                with transaction.atomic():
+                    unit = form.save()
+
+            except IntegrityError:
+
+                form.add_error(
+                    "code",
+                    "Unable to save unit. The code may already exist."
+                )
+
+            else:
+
+                messages.success(
+                    request,
+                    f"{unit.name} was successfully updated."
+                )
+
+                return redirect("product:view_uom")
+
+        return self.render_form(form, unit)
 
 
 class UnitOfMeasureDeleteView(ProductBaseView):
-    pass
+
+    def post(self, request, uom_id):
+
+        self.check_permission("delete")
+
+        unit = get_object_or_404(
+            UnitOfMeasure,
+            id=uom_id
+        )
+
+        if unit.uom.exists():
+
+            messages.error(
+                request,
+                "This unit of measurement cannot be deleted "
+                "because it is used by products."
+            )
+
+            return redirect("product:view_uom")
+
+        try:
+
+            with transaction.atomic():
+                unit.delete()
+
+        except ProtectedError:
+
+            messages.error(
+                request,
+                "This unit of measurement cannot be deleted "
+                "because it is used by products."
+            )
+
+        else:
+
+            messages.success(
+                request,
+                f"{unit.name} was successfully deleted."
+            )
+
+        return redirect("product:view_uom")
 
 
 
@@ -1136,10 +1238,115 @@ def view_uom(request):
     return render(request, template, context)
 
 
-def edit_uom():
-    pass
+@login_required
+def edit_uom(request, uom_id):
 
-def delete_uom():
-    pass
+    membership = get_active_membership(request)
+
+    user_permissions = get_module_permissions(
+        membership, "PRODUCT"
+    )
+
+    if not user_permissions["edit"]:
+        raise PermissionDenied
+
+    unit = get_object_or_404(UnitOfMeasure, id=uom_id)
+
+    if request.method == "POST":
+
+        form = UnitOfMeasureForm(
+            request.POST,
+            instance=unit
+        )
+
+        if form.is_valid():
+
+            try:
+
+                with transaction.atomic():
+                    unit = form.save()
+
+            except IntegrityError:
+
+                form.add_error(
+                    "code",
+                    "Unable to save unit. The code may already exist."
+                )
+
+            else:
+
+                messages.success(
+                    request,
+                    f"{unit.name} was successfully updated."
+                )
+
+                return redirect("product:view_uom")
+
+    else:
+
+        form = UnitOfMeasureForm(instance=unit)
+
+    context = {
+        "unit": unit,
+        "form": form,
+        "membership": membership,
+        "business": membership.business,
+        "permissions": user_permissions
+    }
+
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        template = "products/parts/edit_uom_content.html"
+    else:
+        template = "products/edit_uom.html"
+
+    return render(request, template, context)
+
+
+@login_required
+@require_POST
+def delete_uom(request, uom_id):
+
+    membership = get_active_membership(request)
+
+    user_permissions = get_module_permissions(
+        membership, "PRODUCT"
+    )
+
+    if not user_permissions["delete"]:
+        raise PermissionDenied
+
+    unit = get_object_or_404(UnitOfMeasure, id=uom_id)
+
+    if unit.uom.exists():
+
+        messages.error(
+            request,
+            "This unit of measurement cannot be deleted "
+            "because it is used by products."
+        )
+
+        return redirect("product:view_uom")
+
+    try:
+
+        with transaction.atomic():
+            unit.delete()
+
+    except ProtectedError:
+
+        messages.error(
+            request,
+            "This unit of measurement cannot be deleted "
+            "because it is used by products."
+        )
+
+    else:
+
+        messages.success(
+            request,
+            f"{unit.name} was successfully deleted."
+        )
+
+    return redirect("product:view_uom")
     
 '''
