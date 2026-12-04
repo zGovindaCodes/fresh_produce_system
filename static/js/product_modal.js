@@ -32,6 +32,8 @@ document.addEventListener("submit", async function (event) {
 
     }
 
+    // Shared customer modal (customer/modals/add_customer_modal.html).
+    // POS: selects the new customer in #customerId. Customer list: reloads.
     if (form.id === "addCustomerForm") {
 
         event.preventDefault();

@@ -7,43 +7,8 @@ from django.core.validators import MinValueValidator
 from django.db import models
 
 from business.models import Business
+from customer.models import Customer
 from product.models import Product
-
-
-class Customer(models.Model):
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="customers")
-    name = models.CharField(max_length=150)
-    phone = models.CharField(max_length=20, blank=True, default="")
-    email = models.EmailField(blank=True, default="")
-    address = models.TextField(blank=True, default="")
-    is_active = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(
-                fields=["business", "phone"],
-                condition=models.Q(phone__gt=""),
-                name="unique_customer_phone_per_business",
-            )
-        ]
-        ordering = ["name"]
-
-    def clean(self):
-        super().clean()
-        self.name = self.name.strip()
-        self.phone = self.phone.strip()
-        self.email = self.email.strip()
-        if not self.name:
-            raise ValidationError({"name": "Customer name is required."})
-
-    def deactivate(self):
-        self.is_active = False
-        self.save(update_fields=["is_active"])
-
-    def __str__(self):
-        return self.name
 
 
 class Sale(models.Model):

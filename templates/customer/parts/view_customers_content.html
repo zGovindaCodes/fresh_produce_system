@@ -1,0 +1,186 @@
+{% comment %}
+    Customer list (Customer Management > View Customers).
+    "Add Customer" opens the same modal the POS uses.
+{% endcomment %}
+
+<div class="page-heading">
+
+    <div>
+        <div class="eyebrow">CUSTOMER MANAGEMENT</div>
+        <h1>View Customers</h1>
+        <p>Manage customers belonging to your business.</p>
+    </div>
+
+</div>
+
+<section class="panel">
+
+    <div class="panel-head">
+
+        <div>
+            <h2>Customers</h2>
+            <p>Customers in this system</p>
+        </div>
+
+        <!-- Customer Search -->
+        <form
+            method="get"
+            action="{% url 'customer:view_customers' %}"
+            class="d-flex align-items-center"
+            role="search">
+
+            <div class="input-group input-group-sm">
+
+                <span class="input-group-text bg-white">
+                    <i class="bi bi-search"></i>
+                </span>
+
+                <input
+                    type="search"
+                    class="form-control"
+                    name="q"
+                    value="{{ search_query|default:'' }}"
+                    placeholder="Name, phone or email"
+                    aria-label="Search customers">
+
+                <button type="submit" class="btn btn-outline-success">
+                    Search
+                </button>
+
+            </div>
+
+        </form>
+
+        <!-- Add Customer (opens modal) -->
+        {% if permissions.add %}
+
+        <button
+            type="button"
+            class="btn btn-success btn-sm"
+            data-bs-toggle="modal"
+            data-bs-target="#addCustomerModal">
+
+            <i class="bi bi-person-plus me-1"></i>
+            Add Customer
+
+        </button>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- Customer Table -->
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for customer in customers %}
+
+                <tr>
+
+                    <!-- Name -->
+                    <td class="fw-semibold">
+                        {{ customer.name }}
+                    </td>
+
+                    <!-- Phone -->
+                    <td>
+                        {{ customer.phone|default:'—' }}
+                    </td>
+
+                    <!-- Email -->
+                    <td>
+                        {{ customer.email|default:'—' }}
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        {% if customer.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Actions -->
+                    <td>
+
+                        <div class="d-flex gap-2">
+
+                            <!-- Modify Customer -->
+                            {% if permissions.edit %}
+
+                            <a
+                                href="{% url 'customer:edit_customer' customer.id %}"
+                                class="btn btn-sm btn-outline-primary">
+
+                                <i class="bi bi-pencil-square"></i>
+                                Modify
+
+                            </a>
+
+                            {% endif %}
+
+                            <!-- Deactivate Customer -->
+                            {% if permissions.deactivate and customer.is_active %}
+
+                            <form
+                                method="post"
+                                action="{% url 'customer:deactivate_customer' customer.id %}"
+                                onsubmit="return confirm('Deactivate this customer?');">
+
+                                {% csrf_token %}
+
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-person-x"></i>
+                                    Deactivate
+                                </button>
+
+                            </form>
+
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        No customers found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- Shared Add Customer modal (also used by the POS) -->
+{% if permissions.add %}
+
+    {% include 'customer/modals/add_customer_modal.html' %}
+
+{% endif %}
