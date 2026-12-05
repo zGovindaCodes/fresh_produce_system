@@ -43,12 +43,14 @@ class POSView(SalesBaseView):
         # Customers come from the customer app (Customer Management).
         # The POS only selects them, or adds one through the shared modal.
         customers = get_active_customers_for_business(self.membership)
+        #print("Product images:", [product.image if product.image else None for product in products])
         return self.render_page(
             "sales/pos.html",
             "sales/parts/pos_content.html",
             products=products,
             customers=customers,
         )
+
 
     def post(self, request):
         self.check_permission("create")

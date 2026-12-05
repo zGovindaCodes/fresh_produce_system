@@ -20,9 +20,10 @@
     <form
         id="editProductForm"
         method="POST"
-        action="{% url 'product:edit_products' product.id %}">
+        action="{% url 'product:edit_products' product.id %}"
+        enctype="multipart/form-data">
 
-        {% csrf_token %}
+        {% csrf_token %}s
 
         <div class="p-3 p-md-4">
 
@@ -244,6 +245,31 @@
                 </div>
                 {% endfor %}
             </div>
+
+            <div class="mb-3">
+                <label for="productImage" class="form-label">
+                    Product Image
+                </label>
+
+                <input
+                    type="file"
+                    class="form-control"
+                    id="productImage"
+                    name="image"
+                    accept="image/*">
+
+                {% if product.image %}
+                <div class="mt-2">
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-thumbnail" style="max-width: 200px;">
+                </div>
+                {% endif %}
+
+                {% for error in form.image.errors %}
+                <div class="text-danger small">
+                    {{ error }}
+                </div>
+                {% endfor %} 
+            </div>  
 
             <!-- Active Status -->
             <div class="form-check form-switch mb-4">

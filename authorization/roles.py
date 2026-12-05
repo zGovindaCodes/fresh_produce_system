@@ -43,7 +43,9 @@ ROLE_PERMISSIONS = {
         P.PURCHASE_RECEIVE,
         P.PURCHASE_SEARCH,
         P.PURCHASE_VIEW, 
-        P.PURCHASE_ORDER
+        P.PURCHASE_ORDER,
+
+        #P.USER_VIEW
     },
 
     "inventory_clerk": {
@@ -89,6 +91,7 @@ ROLE_PERMISSIONS = {
         P.PRODUCT_SEARCH,
         P.POS_USE,
         P.SALES_CREATE,
+        P.SALES_VIEW,
         P.CUSTOMER_VIEW,
         P.CUSTOMER_ADD
     },

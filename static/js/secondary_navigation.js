@@ -115,6 +115,20 @@ document.addEventListener("DOMContentLoaded", function () {
     // LOAD DASHBOARD CONTENT
     // ------------------------------------
 
+    function activateInsertedScripts(container) {
+        container.querySelectorAll("script").forEach((original) => {
+            const script = document.createElement("script");
+
+            for (const attribute of original.attributes) {
+                script.setAttribute(attribute.name, attribute.value);
+            }
+
+            script.async = false;
+            script.textContent = original.textContent;
+            original.replaceWith(script);
+        });
+    }
+
     async function loadPage(url, updateHistory = true) {
 
         if (pageController) {
@@ -156,6 +170,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (pageController !== controller) return;
 
             ajaxContent.innerHTML = html;
+            activateInsertedScripts(ajaxContent);
 
             if (updateHistory) {
                 window.history.pushState(

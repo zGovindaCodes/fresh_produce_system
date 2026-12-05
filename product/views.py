@@ -74,6 +74,7 @@ class ProductAddView(ProductBaseView):
 
         form = ProductForm(
             request.POST,
+            request.FILES,
             business=self.business
         )
 
@@ -156,16 +157,20 @@ class ProductEditView(ProductBaseView):
 
         self.check_permission("view")
         self.check_permission("edit")
+        self.check_permission("add")
 
         product = self.get_product(product_id)
 
         form = ProductForm(
             request.POST,
+            request.FILES,
             instance=product,
-            business=self.business
+            business=self.business,
         )
-
+        #print(request.FILES)
+        
         if form.is_valid():
+           # print(request.FILES)
 
             updated_product = form.save(commit=False)
 

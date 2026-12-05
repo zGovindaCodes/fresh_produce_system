@@ -94,7 +94,7 @@ def edit_user_in_business(membership, member_id, username, email, role, first_na
         "owner",
         "manager",
         "cashier",
-        "inventory_clerk",
+        "inventory_clerk",  
     }
     if role not in valid_roles:
         raise ValueError("Select a valid role.")

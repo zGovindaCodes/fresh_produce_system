@@ -47,6 +47,7 @@ class ProductAdmin(admin.ModelAdmin):
         "selling_price",
         "reorder_level",
         "is_active",
+        "image",
     )
 
     list_filter = (

@@ -13,6 +13,7 @@ class ProductForm(ModelForm):
             "selling_price",
             "cost_price",
             "reorder_level",
+            "image",
             "is_active"
         ]
 

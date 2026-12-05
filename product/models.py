@@ -141,6 +141,7 @@ class Product(models.Model):
     cost_price = models.DecimalField(max_digits=7, decimal_places=2, default=0.00, validators=[MinValueValidator(Decimal("0.00"))])
     reorder_level = models.DecimalField(max_digits= 7, decimal_places=2, validators=[MinValueValidator(Decimal("0.00"))])
     description = models.TextField(blank=True, default="")
+    image = models.ImageField(upload_to="product_images/", blank=True, null=True)
     is_active = models.BooleanField(default=True)  
 
     

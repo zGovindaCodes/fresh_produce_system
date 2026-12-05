@@ -1,3 +1,7 @@
+
+{% load static %}
+
+
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div>
         <h2 class="mb-0">Point of Sale</h2>
@@ -168,13 +172,16 @@
 </div>
 
 <script>
+(() => {
     const products = [
         {% for p in products %}
             {
                 id: '{{ p.id }}',
                 name: '{{ p.name|escapejs }}',
                 sku: '{{ p.sku|escapejs }}',
-                price: '{{ p.selling_price }}'
+                price: '{{ p.selling_price }}',
+                image: '{% if p.image %}{{ p.image.url }}{% endif %}'
+
             }{% if not forloop.last %},{% endif %}
         {% endfor %}
     ];
@@ -302,11 +309,24 @@
             price.className = 'mt-1';
             price.textContent = `$${product.price}`;
 
+            const image = document.createElement('img');
+            image.src = product.image;
+            image.alt = `${product.name} image`;
+            image.className = 'card-img-top';
+
+
             details.append(name, sku, price);
             button.append(imagePlaceholder, details);
+            image.onload = () => {
+                imagePlaceholder.replaceWith(image);
+            };
+            image.onerror = () => {
+                imagePlaceholder.innerHTML = '<i class="bi bi-image fs-1" aria-hidden="true"></i>';
+            };
             button.addEventListener('click', () => requestProductQuantity(product));
             column.appendChild(button);
             container.appendChild(column);
+            //renderProductCards();
         });
     }
 
@@ -480,6 +500,8 @@
                 = data.error || 'Unable to complete sale.';
         }
     };
+
+})();
 </script>
 
 {% include 'customer/modals/add_customer_modal.html' %}

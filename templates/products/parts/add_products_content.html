@@ -22,7 +22,8 @@
     <form
         id="addProductForm"
         method="POST"
-        action="{% url 'product:add_products' %}">
+        action="{% url 'product:add_products' %}"
+        enctype="multipart/form-data">
 
         {% csrf_token %}
 
@@ -207,6 +208,19 @@
                     name="description"
                     rows="3"
                     placeholder="Enter additional product details..."></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="productImage" class="form-label">
+                    Product Image
+                </label>
+
+                <input
+                    type="file"
+                    class="form-control"
+                    id="productImage"
+                    name="image"
+                    accept="image/*">
             </div>
 
             <!-- Active Status -->
