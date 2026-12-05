@@ -1,0 +1,31 @@
+<div class="submenu-header">
+    <h6>Customer Management</h6>
+    <button type="button"
+            id="closeSubmenu"
+            class="btn btn-sm btn-light"
+            aria-label="Close submenu">
+        <i class="bi bi-x-lg"></i>
+    </button>
+</div>
+
+<nav class="submenu-links">
+
+    {% if permissions.view %}
+    <a href="{% url 'customer:view_customers' %}"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-list-ul"></i>
+        View Customers
+    </a>
+    {% endif %}
+
+    {% if permissions.add %}
+    <a href="{% url 'customer:add_customer' %}"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-person-plus"></i>
+        Add Customer
+    </a>
+    {% endif %}
+
+</nav>

@@ -1,13 +1,6 @@
 from django.contrib import admin
 
-from .models import Customer, Payment, Sale, SaleItem
-
-
-@admin.register(Customer)
-class CustomerAdmin(admin.ModelAdmin):
-    list_display = ("name", "phone", "business", "is_active")
-    list_filter = ("is_active", "business")
-    search_fields = ("name", "phone", "email")
+from .models import Payment, Sale, SaleItem
 
 
 class SaleItemInline(admin.TabularInline):
