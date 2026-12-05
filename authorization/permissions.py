@@ -62,6 +62,7 @@ class Permission(StrEnum):
     REPORT_SALES = "reports.sales"
     REPORT_FINANCIAL = "reports.financial"
     REPORT_INVENTORY = "reports.inventory"
+    REPORT_PURCHASE = "reports.purchase"
 
     #settings
 

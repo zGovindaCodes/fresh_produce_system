@@ -65,7 +65,7 @@ ROLE_PERMISSIONS = {
         P.SALES_VIEW,
         P.SALES_CREATE,
 
-        P.POS_USE,
+        #P.POS_USE,
 
         P.CUSTOMER_VIEW,
         P.CUSTOMER_ADD,
@@ -93,6 +93,7 @@ ROLE_PERMISSIONS = {
         P.SALES_CREATE,
         P.SALES_VIEW,
         P.CUSTOMER_VIEW,
-        P.CUSTOMER_ADD
+        P.CUSTOMER_ADD,
+        P.REPORT_SALES
     },
 }

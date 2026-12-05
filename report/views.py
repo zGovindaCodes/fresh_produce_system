@@ -33,7 +33,7 @@ class ReportBaseView(LoginRequiredMixin, View):
             raise PermissionDenied("No active business membership.")
 
         self.authorization = AuthorizationService(self.membership)
-        if not self.authorization.can_any(*self.required_permissions):
+        if not self.authorization.can_all(*self.required_permissions):
             raise PermissionDenied("You do not have permission to view reports.")
 
         self.business = self.membership.business
@@ -85,7 +85,9 @@ class ReportBaseView(LoginRequiredMixin, View):
 
 
 class SalesReportView(ReportBaseView):
+    required_permissions = (Permission.REPORT_SALES,)
     def get(self, request):
+        #self.check_permission(Permission.REPORT_SALES)
         start_date, end_date, start, end = self.get_date_range()
         sales = (
             Sale.objects.filter(
@@ -127,7 +129,8 @@ class SalesReportView(ReportBaseView):
 
 
 class InventoryReportView(ReportBaseView):
-    required_permissions = (Permission.REPORT_INVENTORY,)
+    required_permissions = (Permission.REPORT_INVENTORY)
+    
 
     def get(self, request):
         start_date, end_date, _, _ = self.get_date_range()
@@ -152,7 +155,7 @@ class InventoryReportView(ReportBaseView):
 
 
 class PurchaseReportView(ReportBaseView):
-    required_permissions = (Permission.REPORT_SALES, Permission.REPORT_INVENTORY)
+    required_permissions = (Permission.REPORT_PURCHASE, Permission.REPORT_INVENTORY)
 
     def get(self, request):
         start_date, end_date, start, end = self.get_date_range()
