@@ -5,96 +5,165 @@
     </div>
 
     <a class="btn btn-outline-secondary" href="{% url 'sales:sale_list' %}">
-        Sales
+        View Sales 
     </a>
 </div>
 
-<div class="row g-3">
-    <div class="col-lg-8">
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <label class="form-label mb-0" for="customerId">Customer</label>
+            <button class="btn btn-success theme-primary" type="button" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
+                <i class="bi bi-person-fill-add"></i> Add Customer
+            </button>
+        </div>
+        <select id="customerId" class="form-select">
+            <option value="">Walk-in customer</option>
+            {% for customer in customers %}
+                <option value="{{ customer.id }}">{{ customer.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+<div class="row g-3 align-items-start">
+    <div class="col-12 col-lg-8">
         <div class="card">
             <div class="card-body">
-                <label class="form-label" for="posSearch">Search product</label>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="h5 mb-0">Products</h3>
+                    <button class="btn btn-primary position-relative d-lg-none"
+                            type="button"
+                            data-bs-toggle="modal"
+                            data-bs-target="#cartModal">
+                        <i class="bi bi-cart3"></i> View Cart
+                        <span id="cartCount" class="badge bg-light text-dark ms-1">0</span>
+                    </button>
+                </div>
+                <label class="form-label" for="posSearch">Search products</label>
                 <input id="posSearch"
                        class="form-control"
-                       placeholder="Name or SKU">
+                       placeholder="Search by name or SKU"
+                       autocomplete="off">
 
                 <div id="searchSuggestions" class="list-group d-none mt-1"></div>
 
-                <div class="table-responsive mt-3">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Product</th>
-                                <th class="text-end">Price</th>
-                                <th style="width: 100px">Qty</th>
-                                <th class="text-end">Total</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody id="cartRows"></tbody>
-                    </table>
-                </div>
+                <div id="productCards" class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 mt-2"></div>
+
             </div>
         </div>
     </div>
 
-    <div class="col-lg-4">
-        <div class="card">
-            <div class="card-body">
-                <div class="mb-3">
-                    <aside class="form-text">
-                        Select an existing customer or add a new one.
-                        <button class="btn btn-success theme-primary" type="button" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
-                            <i class="bi bi-person-fill-add"></i> Add Customer
+    <div class="col-12 col-lg-4">
+        <div class="modal fade" id="cartModal" tabindex="-1" aria-labelledby="cartModalLabel" aria-hidden="false">
+            <div class="modal-dialog modal-lg modal-fullscreen-sm-down modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title h5" id="cartModalLabel">Cart and checkout</h3>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th class="text-end">Price</th>
+                                        <th style="width: 90px">Qty</th>
+                                        <th class="text-end">Total</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cartRows">
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4">
+                                            Your cart is empty. Select a product to get started.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <hr>
+                        <label class="form-label" for="discount">Discount</label>
+                        <input id="discount" type="number" min="0" step="0.01" value="0" class="form-control">
+                        <label class="form-label mt-3" for="taxRate">Tax %</label>
+                        <input id="taxRate" type="number" min="0" step="0.01" value="0" class="form-control">
+                        <label class="form-label mt-3" for="amountPaid">Amount paid</label>
+                        <input id="amountPaid" type="number" min="0" step="0.01" value="0" class="form-control">
+                        <div class="d-flex justify-content-between fs-5 mt-3">
+                            <strong>Total</strong>
+                            <strong id="cartTotal">0.00</strong>
+                        </div>
+                        <div id="checkoutError" class="text-danger mt-2"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                            Continue shopping
                         </button>
-                    </aside>
-                    <label class="form-label" for="customerId">Customer</label>
-                    <select id="customerId" class="form-select">
-                        <option value="">Walk-in customer</option>
-                        {% for customer in customers %}
-                            <option value="{{ customer.id }}">{{ customer.name }}</option>
-                        {% endfor %}
-                    </select>  
+                        <button id="checkoutBtn" class="btn btn-success">Complete Sale</button>
+                    </div>
                 </div>
-
-                <label class="form-label mt-3" for="discount">Discount</label>
-                <input id="discount"
-                       type="number"
-                       min="0"
-                       step="0.01"
-                       value="0"
-                       class="form-control">
-
-                <label class="form-label mt-3" for="taxRate">Tax %</label>
-                <input id="taxRate"
-                       type="number"
-                       min="0"
-                       step="0.01"
-                       value="0"
-                       class="form-control">
-
-                <label class="form-label mt-3" for="amountPaid">Amount paid</label>
-                <input id="amountPaid"
-                       type="number"
-                       min="0"
-                       step="0.01"
-                       value="0"
-                       class="form-control">
-
-                <hr>
-
-                <div class="d-flex justify-content-between fs-5">
-                    <strong>Total</strong>
-                    <strong id="cartTotal">0.00</strong>
-                </div>
-
-                <button id="checkoutBtn" class="btn btn-success w-100 mt-3">
-                    Complete Sale
-                </button>
-
-                <div id="checkoutError" class="text-danger mt-2"></div>
             </div>
         </div>
+    </div>
+</div>
+
+<style>
+    @media (min-width: 992px) {
+        #cartModal {
+            display: block !important;
+            position: static;
+            inset: auto;
+            width: 100%;
+            height: auto;
+            overflow: visible;
+            opacity: 1 !important;
+            pointer-events: auto;
+            z-index: auto;
+            background: transparent;
+        }
+
+        #cartModal .modal-dialog {
+            width: 100%;
+            max-width: none;
+            height: auto;
+            margin: 0;
+            transform: none !important;
+            pointer-events: auto;
+        }
+
+        #cartModal .modal-content {
+            height: auto;
+            max-height: calc(100vh - 230px);
+        }
+
+        #cartModal .modal-body {
+            overflow-y: auto;
+        }
+
+        #cartModal .btn-close,
+        #cartModal .modal-footer [data-bs-dismiss="modal"] {
+            display: none;
+        }
+    }
+</style>
+
+<div class="modal fade" id="quantityModal" tabindex="-1" aria-labelledby="quantityModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="quantityForm">
+            <div class="modal-header">
+                <h3 class="modal-title h5" id="quantityModalLabel">Select quantity</h3>
+                <button type="button" class="btn-close" data-quantity-modal-dismiss aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="productQuantity">Quantity</label>
+                <input id="productQuantity" class="form-control" type="number" min="0.001" step="any" value="1" required>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-quantity-modal-dismiss>Cancel</button>
+                <button type="submit" class="btn btn-primary">Add to cart</button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -112,6 +181,137 @@
 
     const cart = new Map();
 
+    let selectedProduct = null;
+    function getModalInstance(element) {
+        if (window.bootstrap?.Modal) {
+            return window.bootstrap.Modal.getOrCreateInstance(element);
+        }
+
+        return {
+            show() {
+                element.style.display = 'block';
+                element.classList.add('show');
+                element.removeAttribute('aria-hidden');
+                element.setAttribute('aria-modal', 'true');
+                document.body.classList.add('modal-open');
+            },
+            hide() {
+                element.style.display = 'none';
+                element.classList.remove('show');
+                element.setAttribute('aria-hidden', 'true');
+                element.removeAttribute('aria-modal');
+                document.body.classList.remove('modal-open');
+            }
+        };
+    }
+
+    const quantityModal = getModalInstance(document.getElementById('quantityModal'));
+    document.querySelectorAll('[data-quantity-modal-dismiss]').forEach((button) => {
+        button.addEventListener('click', () => quantityModal.hide());
+    });
+
+    const cartModalElement = document.getElementById('cartModal');
+    const desktopCartLayout = window.matchMedia('(min-width: 992px)');
+
+    function updateCartAccessibility() {
+        if (desktopCartLayout.matches) {
+            cartModalElement.setAttribute('aria-hidden', 'false');
+        } else if (!cartModalElement.classList.contains('show')) {
+            cartModalElement.setAttribute('aria-hidden', 'true');
+        }
+    }
+
+    updateCartAccessibility();
+    desktopCartLayout.addEventListener('change', updateCartAccessibility);
+
+    if (!window.bootstrap?.Modal) {
+        document.querySelectorAll('[data-bs-toggle="modal"]').forEach((button) => {
+            button.addEventListener('click', () => {
+                const modal = document.querySelector(button.dataset.bsTarget);
+                if (modal) getModalInstance(modal).show();
+            });
+        });
+
+        document.querySelectorAll('[data-bs-dismiss="modal"]').forEach((button) => {
+            button.addEventListener('click', () => {
+                const modal = button.closest('.modal');
+                if (modal) getModalInstance(modal).hide();
+            });
+        });
+    }
+
+    function requestProductQuantity(product) {
+        selectedProduct = product;
+        document.getElementById('quantityModalLabel').textContent = `Quantity for ${product.name}`;
+        document.getElementById('productQuantity').value = '1';
+        quantityModal.show();
+    }
+
+    document.getElementById('quantityForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const quantity = parseFloat(document.getElementById('productQuantity').value);
+        if (!selectedProduct || !Number.isFinite(quantity) || quantity <= 0) {
+            return;
+        }
+
+        addToCart(selectedProduct, quantity);
+        selectedProduct = null;
+        quantityModal.hide();
+    });
+
+    function addToCart(product, quantity) {
+        if (cart.has(product.id)) {
+            const existingProduct = cart.get(product.id);
+            existingProduct.quantity = parseFloat(existingProduct.quantity || 0) + quantity;
+        } else {
+            cart.set(product.id, { ...product, quantity });
+        }
+        renderCart();
+    }
+
+    function renderProductCards() {
+        const container = document.getElementById('productCards');
+
+        products.forEach((product) => {
+            const column = document.createElement('div');
+            column.className = 'col';
+
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'card h-100 w-100 text-start p-0 border product-card';
+            button.setAttribute('aria-label', `Add ${product.name} to cart`);
+
+            const imagePlaceholder = document.createElement('div');
+            imagePlaceholder.className = 'd-flex align-items-center justify-content-center bg-light text-muted';
+            imagePlaceholder.style.height = '110px';
+            imagePlaceholder.setAttribute('aria-label', 'Product image placeholder');
+            imagePlaceholder.innerHTML = '<i class="bi bi-image fs-1" aria-hidden="true"></i>';
+
+            const details = document.createElement('div');
+            details.className = 'card-body p-2';
+
+            const name = document.createElement('div');
+            name.className = 'fw-semibold text-truncate';
+            name.textContent = product.name;
+
+            const sku = document.createElement('div');
+            sku.className = 'small text-muted text-truncate';
+            sku.textContent = product.sku;
+
+            const price = document.createElement('div');
+            price.className = 'mt-1';
+            price.textContent = `$${product.price}`;
+
+            details.append(name, sku, price);
+            button.append(imagePlaceholder, details);
+            button.addEventListener('click', () => requestProductQuantity(product));
+            column.appendChild(button);
+            container.appendChild(column);
+        });
+    }
+
+    renderProductCards();
+
     function recalc() {
         let total = 0;
 
@@ -125,6 +325,8 @@
         total = Math.max(0, total - discount) * (1 + tax / 100);
 
         document.getElementById('cartTotal').textContent = total.toFixed(2);
+        document.getElementById('cartCount').textContent = [...cart.values()]
+            .reduce((count, product) => count + (parseFloat(product.quantity) || 0), 0);
     }
 
     document.getElementById('posSearch').addEventListener('input', (event) => {
@@ -153,19 +355,12 @@
             button.className = 'list-group-item list-group-item-action';
             button.textContent = `${product.name} (${product.sku}) - $${product.price}`;
 
-            // Add the clicked product to the cart
+            // Add the selected product to the cart
             button.onclick = () => {
-                if (!cart.has(product.id)) {
-                    cart.set(product.id, {
-                        ...product,
-                        quantity: 1
-                    });
-                }
-                
+                requestProductQuantity(product);
                 dropdown.classList.add("d-none");
                 dropdown.innerHTML = '';
                 event.target.value = '';
-                renderCart();
             };
 
             dropdown.appendChild(button);
@@ -177,6 +372,12 @@
     function renderCart() {
         const body = document.getElementById('cartRows');
         body.innerHTML = '';
+
+        if (cart.size === 0) {
+            const emptyRow = document.createElement('tr');
+            emptyRow.innerHTML = '<td colspan="5" class="text-center text-muted py-4">Your cart is empty. Select a product to get started.</td>';
+            body.appendChild(emptyRow);
+        }
 
         cart.forEach((product, productId) => {
             const row = document.createElement('tr');
@@ -282,3 +483,4 @@
 </script>
 
 {% include 'sales/modals/add_customer_modal.html' %}
+
