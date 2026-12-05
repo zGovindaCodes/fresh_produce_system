@@ -1,0 +1,150 @@
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">INVENTORY MANAGEMENT</div>
+        <h1>Stock Levels</h1>
+        <p>Monitor on-hand quantities and reorder thresholds.</p>
+    </div>
+    {% if permissions.edit %}
+    <a href="{% url 'inventory:stock_adjust' %}"
+       class="btn btn-success"
+       data-ajax-page>
+        <i class="bi bi-arrow-left-right me-1"></i>
+        Adjust Stock
+    </a>
+    {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6">
+        <section class="panel p-3 h-100">
+            <div class="text-muted small">Products tracked</div>
+            <div class="fs-3 fw-semibold">{{ total_products }}</div>
+        </section>
+    </div>
+    <div class="col-sm-6">
+        <section class="panel p-3 h-100">
+            <div class="text-muted small">At or below reorder level</div>
+            <div class="fs-3 fw-semibold {% if low_stock_count %}text-warning{% endif %}">
+                {{ low_stock_count }}
+            </div>
+        </section>
+    </div>
+</div>
+
+<section class="panel mb-4">
+    <div class="panel-head">
+        <div>
+            <h2>Inventory</h2>
+            <p>Current quantity on hand for this business</p>
+        </div>
+        <form method="get"
+              action="{% url 'inventory:stock_list' %}"
+              class="d-flex flex-wrap gap-2"
+              role="search">
+            <input type="search"
+                   class="form-control form-control-sm"
+                   name="q"
+                   value="{{ search_query }}"
+                   placeholder="Search products"
+                   aria-label="Search products">
+            <label class="form-check d-flex align-items-center gap-2 px-2">
+                <input class="form-check-input m-0"
+                       type="checkbox"
+                       name="low_stock"
+                       value="1"
+                       {% if low_stock %}checked{% endif %}
+                       onchange="this.form.submit()">
+                <span class="small text-nowrap">Low stock</span>
+            </label>
+            <button type="submit" class="btn btn-outline-success btn-sm">Search</button>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th>On hand</th>
+                    <th>Reorder level</th>
+                    <th>Status</th>
+                    {% if permissions.edit %}<th>Action</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td class="fw-semibold">{{ product.name }}</td>
+                    <td>{{ product.sku }}</td>
+                    <td>{{ product.category.name }}</td>
+                    <td>
+                        {{ product.stock_on_hand|floatformat:4 }}
+                        <span class="text-muted">{{ product.Unit_Of_Measure.code }}</span>
+                    </td>
+                    <td>{{ product.reorder_level|floatformat:2 }}</td>
+                    <td>
+                        {% if product.stock_on_hand <= product.reorder_level %}
+                        <span class="badge bg-warning text-dark">Low stock</span>
+                        {% else %}
+                        <span class="badge bg-success">In stock</span>
+                        {% endif %}
+                    </td>
+                    {% if permissions.edit %}
+                    <td>
+                        <a href="{% url 'inventory:stock_adjust' %}?product={{ product.pk }}"
+                           class="btn btn-outline-secondary btn-sm"
+                           data-ajax-page>Adjust</a>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        No products match this inventory view.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>Recent Stock Movements</h2>
+            <p>Latest receipts and adjustments</p>
+        </div>
+        <a href="{% url 'inventory:movement_list' %}"
+           class="btn btn-outline-success btn-sm"
+           data-ajax-page>View history</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>When</th>
+                    <th>Product</th>
+                    <th>Movement</th>
+                    <th>Change</th>
+                    <th>Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for movement in recent_movements %}
+                <tr>
+                    <td>{{ movement.created_at|date:"M d, Y H:i" }}</td>
+                    <td>{{ movement.product.name }}</td>
+                    <td>{{ movement.get_movement_type_display }}</td>
+                    <td>{{ movement.quantity_change|floatformat:4 }}</td>
+                    <td>{{ movement.quantity_after|floatformat:4 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-3">No stock movements recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>

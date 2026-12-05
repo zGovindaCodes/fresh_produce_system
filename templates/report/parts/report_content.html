@@ -1,0 +1,48 @@
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">{{ business.name }} · Reports</div>
+    <h1>{{ report_title }}</h1>
+    <p>{{ start_date|date:"j M Y" }}{% if end_date %} – {{ end_date|date:"j M Y" }}{% endif %}</p>
+  </div>
+  <a class="btn btn-outline-success" href="{% url 'report:export' %}?type={{ report_type }}&start_date={{ start_date|date:'Y-m-d' }}&end_date={{ end_date|date:'Y-m-d' }}">
+    <i class="bi bi-download me-1"></i> Export CSV
+  </a>
+</div>
+
+<section class="panel mb-3 p-3">
+  <form method="get" class="d-flex flex-wrap gap-2 align-items-end">
+    {% if report_type != "inventory" %}
+    <label class="form-label mb-0">Start date
+      <input type="date" name="start_date" value="{{ start_date|date:'Y-m-d' }}" class="form-control form-control-sm">
+    </label>
+    <label class="form-label mb-0">End date
+      <input type="date" name="end_date" value="{{ end_date|date:'Y-m-d' }}" class="form-control form-control-sm">
+    </label>
+    <button type="submit" class="btn btn-success btn-sm">Generate</button>
+    {% else %}
+    <span class="text-muted small">Inventory values are shown as at the current date.</span>
+    {% endif %}
+  </form>
+</section>
+
+{% if report_type == "sales" %}
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><section class="panel p-3"><div class="text-muted small">Completed sales</div><div class="fs-3 fw-semibold">{{ transaction_count }}</div></section></div>
+  <div class="col-md-4"><section class="panel p-3"><div class="text-muted small">Sales total</div><div class="fs-3 fw-semibold">{{ business.currency_code }} {{ sales_total|floatformat:2 }}</div></section></div>
+  <div class="col-md-4"><section class="panel p-3"><div class="text-muted small">Discount / Tax</div><div class="fs-5 fw-semibold">{{ discount_total|floatformat:2 }} / {{ tax_total|floatformat:2 }}</div></section></div>
+</div>
+<section class="panel mb-3"><div class="panel-head"><div><h2>Transactions</h2></div></div><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Sale</th><th>Customer</th><th>Cashier</th><th>Date</th><th class="text-end">Total</th></tr></thead><tbody>{% for sale in sales %}<tr><td>{{ sale.sale_number }}</td><td>{{ sale.customer|default:"Walk-in" }}</td><td>{{ sale.cashier.username }}</td><td>{{ sale.created_at|date:"Y-m-d H:i" }}</td><td class="text-end">{{ sale.grand_total|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No completed sales for this date range.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Product Sales</h2></div></div><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Product</th><th>SKU</th><th class="text-end">Quantity</th><th class="text-end">Revenue</th></tr></thead><tbody>{% for item in items %}<tr><td>{{ item.product__name }}</td><td>{{ item.product__sku }}</td><td class="text-end">{{ item.quantity|floatformat:4 }}</td><td class="text-end">{{ item.revenue|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="4" class="text-center text-muted py-4">No product sales found.</td></tr>{% endfor %}</tbody></table></div></section>
+
+{% elif report_type == "inventory" %}
+<div class="row g-3 mb-3"><div class="col-md-6"><section class="panel p-3"><div class="text-muted small">Products tracked</div><div class="fs-3 fw-semibold">{{ product_count }}</div></section></div><div class="col-md-6"><section class="panel p-3"><div class="text-muted small">Low stock</div><div class="fs-3 fw-semibold {% if low_stock_count %}text-warning{% endif %}">{{ low_stock_count }}</div></section></div></div>
+<section class="panel"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Product</th><th>SKU</th><th>Category</th><th class="text-end">On hand</th><th class="text-end">Reorder level</th><th>Status</th></tr></thead><tbody>{% for stock in stocks %}<tr><td>{{ stock.product.name }}</td><td>{{ stock.product.sku }}</td><td>{{ stock.product.category.name }}</td><td class="text-end">{{ stock.quantity_on_hand|floatformat:4 }}</td><td class="text-end">{{ stock.product.reorder_level|floatformat:2 }}</td><td>{% if stock.quantity_on_hand <= stock.product.reorder_level %}<span class="badge bg-warning text-dark">Low stock</span>{% else %}<span class="badge bg-success">In stock</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No inventory records found.</td></tr>{% endfor %}</tbody></table></div></section>
+
+{% elif report_type == "purchase" %}
+<div class="row g-3 mb-3"><div class="col-md-6"><section class="panel p-3"><div class="text-muted small">Purchase orders</div><div class="fs-3 fw-semibold">{{ order_count }}</div></section></div><div class="col-md-6"><section class="panel p-3"><div class="text-muted small">Purchase total</div><div class="fs-3 fw-semibold">{{ business.currency_code }} {{ purchase_total|floatformat:2 }}</div></section></div></div>
+<section class="panel"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Order</th><th>Supplier</th><th>Status</th><th>Date</th><th class="text-end">Total</th></tr></thead><tbody>{% for order in orders %}<tr><td>{{ order }}</td><td>{{ order.supplier.name }}</td><td>{{ order.get_status_display }}</td><td>{{ order.created_at|date:"Y-m-d" }}</td><td class="text-end">{{ order.total_amount|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No purchase orders for this date range.</td></tr>{% endfor %}</tbody></table></div></section>
+
+{% elif report_type == "spoilage" %}
+<div class="row g-3 mb-3"><div class="col-md-6"><section class="panel p-3"><div class="text-muted small">Loss movements</div><div class="fs-3 fw-semibold">{{ movement_count }}</div></section></div><div class="col-md-6"><section class="panel p-3"><div class="text-muted small">Quantity lost</div><div class="fs-3 fw-semibold">{{ lost_quantity|floatformat:4 }}</div></section></div></div>
+<section class="panel"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Date</th><th>Product</th><th>Type</th><th class="text-end">Quantity lost</th><th>Reason</th><th>Recorded by</th></tr></thead><tbody>{% for movement in movements %}<tr><td>{{ movement.created_at|date:"Y-m-d H:i" }}</td><td>{{ movement.product.name }}</td><td>{{ movement.get_movement_type_display }}</td><td class="text-end">{{ movement.display_quantity_lost|floatformat:4 }}</td><td>{{ movement.reason|default:"—" }}</td><td>{{ movement.created_by.username }}</td></tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No spoilage or loss records for this date range.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endif %}

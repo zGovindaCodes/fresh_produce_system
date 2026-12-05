@@ -65,13 +65,14 @@
                     <th>Status</th>
                     <th>Created</th>
                     <th>Created By</th>
+                    {% if permissions.order or permissions.receive %}<th>Actions</th>{% endif %}
                 </tr>
             </thead>
             <tbody>
                 {% for order in purchase_orders %}
                 <tr>
                     <td class="fw-semibold">PO-{{ order.id }}</td>
-                    <td>{{ order.supplier_id.name }}</td>
+                    <td>{{ order.supplier.name }}</td>
                     <td>{{ order.items.count }}</td>
                     <td>{{ order.total_amount }}</td>
                     <td>
@@ -89,10 +90,29 @@
                     </td>
                     <td>{{ order.created_at|date:"M d, Y" }}</td>
                     <td>{{ order.created_by.get_full_name|default:order.created_by.username }}</td>
+                    {% if permissions.order or permissions.receive %}
+                    <td class="text-nowrap">
+                        {% if order.status == "PENDING" and permissions.order %}
+                        <form method="post"
+                              action="{% url 'purchase:place_purchase_order' order.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-primary btn-sm">
+                                Mark ordered
+                            </button>
+                        </form>
+                        {% elif order.status == "ORDERED" or order.status == "PARTIAL" %}
+                            {% if permissions.receive %}
+                            <a href="{% url 'purchase:receive_goods' order.pk %}"
+                               class="btn btn-success btn-sm"
+                               data-ajax-page>Receive goods</a>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                    {% endif %}
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="7" class="text-center text-muted py-4">
+                    <td colspan="8" class="text-center text-muted py-4">
                         No purchase orders found.
                     </td>
                 </tr>
@@ -117,10 +137,26 @@
                     </span>
                 </div>
                 <hr class="my-2">
-                <div class="mb-1"><small class="text-muted">Supplier</small><div>{{ order.supplier_id.name }}</div></div>
+                <div class="mb-1"><small class="text-muted">Supplier</small><div>{{ order.supplier.name }}</div></div>
                 <div class="mb-1"><small class="text-muted">Items</small><div>{{ order.items.count }}</div></div>
                 <div class="mb-1"><small class="text-muted">Total</small><div>{{ order.total_amount }}</div></div>
                 <div><small class="text-muted">Created</small><div>{{ order.created_at|date:"M d, Y" }}</div></div>
+                {% if order.status == "PENDING" and permissions.order %}
+                <form method="post"
+                      action="{% url 'purchase:place_purchase_order' order.pk %}"
+                      class="mt-3">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-primary btn-sm w-100">
+                        Mark ordered
+                    </button>
+                </form>
+                {% elif order.status == "ORDERED" or order.status == "PARTIAL" %}
+                    {% if permissions.receive %}
+                    <a href="{% url 'purchase:receive_goods' order.pk %}"
+                       class="btn btn-success btn-sm w-100 mt-3"
+                       data-ajax-page>Receive goods</a>
+                    {% endif %}
+                {% endif %}
             </div>
         </div>
         {% empty %}

@@ -1,0 +1,27 @@
+<div class="submenu-header">
+  <h6>Reports</h6>
+  <button type="button" id="closeSubmenu" class="btn btn-sm btn-light" aria-label="Close submenu">
+    <i class="bi bi-x-lg"></i>
+  </button>
+</div>
+
+<nav class="submenu-links">
+  {% if permissions.view %}
+  <a href="{% url 'report:sales' %}" class="submenu-link" data-ajax-page>
+    <i class="bi bi-cash-stack"></i>
+    Sales Report
+  </a>
+  <a href="{% url 'report:inventory' %}" class="submenu-link" data-ajax-page>
+    <i class="bi bi-box-seam"></i>
+    Inventory Report
+  </a>
+  <a href="{% url 'report:purchase' %}" class="submenu-link" data-ajax-page>
+    <i class="bi bi-truck"></i>
+    Purchase Report
+  </a>
+  <a href="{% url 'report:spoilage' %}" class="submenu-link" data-ajax-page>
+    <i class="bi bi-exclamation-triangle"></i>
+    Spoilage Report
+  </a>
+  {% endif %}
+</nav>

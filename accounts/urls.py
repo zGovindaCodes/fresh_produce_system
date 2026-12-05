@@ -24,7 +24,10 @@ urlpatterns = [
     ),
 
     path('users/', views.view_users, name='view_users'),
-    path('users/add', views.add_user, name='add_user'),
+    path('users/add/', views.add_user, name='add_user'),
+    path('users/<uuid:member_id>/edit/', views.edit_user, name='edit_user'),
+    path('users/<uuid:member_id>/deactivate/', views.deactivate_user, name='deactivate_user'),
+    path('users/<uuid:member_id>/delete/', views.delete_user, name='delete_user'),
 
 ]   
 

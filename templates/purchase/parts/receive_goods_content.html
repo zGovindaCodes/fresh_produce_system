@@ -1,0 +1,98 @@
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">PURCHASE MANAGEMENT</div>
+        <h1>Receive Goods</h1>
+        <p>PO-{{ order.pk }} · {{ order.supplier.name }}</p>
+    </div>
+    <a href="{% url 'purchase:view_purchase_orders' %}"
+       class="btn btn-outline-secondary"
+       data-ajax-page>Back to orders</a>
+</div>
+
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>Items to receive</h2>
+            <p>Enter the quantity delivered now. Each receipt updates inventory immediately.</p>
+        </div>
+        <span class="badge bg-primary">{{ order.get_status_display }}</span>
+    </div>
+
+    <form method="post"
+          action="{% url 'purchase:receive_goods' order.pk %}"
+          class="p-3 p-md-4">
+        {% csrf_token %}
+        {{ item_formset.management_form }}
+
+        {% if receipt_form.non_field_errors %}
+        <div class="alert alert-danger">{{ receipt_form.non_field_errors }}</div>
+        {% endif %}
+        {% if item_formset.non_form_errors %}
+        <div class="alert alert-danger">{{ item_formset.non_form_errors }}</div>
+        {% endif %}
+
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Ordered</th>
+                        <th>Received</th>
+                        <th>Outstanding</th>
+                        <th>Receive now</th>
+                        <th>Unit cost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line_form in item_formset %}
+                    <tr>
+                        <td>
+                            {{ line_form.order_item_id }}
+                            <span class="fw-semibold">{{ line_form.initial.product_name }}</span>
+                            {% if line_form.order_item_id.errors %}
+                            <div class="text-danger small">{{ line_form.order_item_id.errors }}</div>
+                            {% endif %}
+                        </td>
+                        <td>{{ line_form.initial.quantity_ordered }}</td>
+                        <td>{{ line_form.initial.quantity_received }}</td>
+                        <td>{{ line_form.initial.remaining_quantity }}</td>
+                        <td>
+                            {{ line_form.quantity_received }}
+                            {% if line_form.quantity_received.errors %}
+                            <div class="text-danger small">{{ line_form.quantity_received.errors }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {{ line_form.unit_cost }}
+                            {% if line_form.unit_cost.errors %}
+                            <div class="text-danger small">{{ line_form.unit_cost.errors }}</div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            This order has no items to receive.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mb-4">
+            <label for="{{ receipt_form.note.id_for_label }}" class="form-label">Receipt notes</label>
+            {{ receipt_form.note }}
+            {% if receipt_form.note.errors %}
+            <div class="text-danger small">{{ receipt_form.note.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <a href="{% url 'purchase:view_purchase_orders' %}"
+               class="btn btn-outline-secondary"
+               data-ajax-page>Cancel</a>
+            <button type="submit" class="btn btn-success">Save receipt</button>
+        </div>
+    </form>
+</section>

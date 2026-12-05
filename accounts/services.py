@@ -24,10 +24,10 @@ def get_users_for_business(membership):
 
         users = (
             BusinessMembership.objects.filter(
-                business=membership.business,
-                is_active=True
+                business=membership.business
             )
             .select_related("user")
+            .order_by("role", "user__username")
         )
         return users
 
@@ -35,6 +35,22 @@ def get_users_for_business(membership):
 def add_user_to_business(membership, username, email, password, role, first_name="", last_name="", phone_number=""):
 
     check_user_access_permission(membership, Permission.USER_ADD)
+
+    valid_roles = {
+        "manager",
+        "owner",
+        "cashier",
+        "inventory_clerk",
+    }
+    if role not in valid_roles:
+        raise ValueError("Select a valid role.")
+
+    if not username:
+        raise ValueError("A username is required.")
+    if not email:
+        raise ValueError("An email address is required.")
+    if not password:
+        raise ValueError("A password is required.")
 
     if User.objects.filter(username=username).exists():
         raise ValueError("A user with that username already exists.")
@@ -73,6 +89,22 @@ def edit_user_in_business(membership, member_id, username, email, role, first_na
     )
 
     user = member.user
+
+    valid_roles = {
+        "owner",
+        "manager",
+        "cashier",
+        "inventory_clerk",
+    }
+    if role not in valid_roles:
+        raise ValueError("Select a valid role.")
+    if member.role == "owner":
+        role = "owner"
+
+    if not username:
+        raise ValueError("A username is required.")
+    if not email:
+        raise ValueError("An email address is required.")
 
     if User.objects.filter(username=username).exclude(pk=user.pk).exists():
         raise ValueError("A user with that username already exists.")

@@ -146,13 +146,13 @@ class GoodsReceipt(models.Model):
             
 
     def get_total_received_units(self):
-        return self.items.aggregate(
+        return self.goods_receipt.aggregate(
             total=Sum("quantity_received")
         )["total"] or Decimal("0.000")
 
     def get_total_cost(self):
         return sum(
-            (item.line_cost() for item in self.items.all()),
+            (item.line_cost() for item in self.goods_receipt.all()),
             Decimal("0.00")
         )
 

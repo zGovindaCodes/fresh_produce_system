@@ -1,0 +1,35 @@
+<div class="submenu-header">
+    <h6>Inventory Management</h6>
+    <button type="button"
+            id="closeSubmenu"
+            class="btn btn-sm btn-light"
+            aria-label="Close submenu">
+        <i class="bi bi-x-lg"></i>
+    </button>
+</div>
+
+<nav class="submenu-links">
+    {% if permissions.view %}
+    <a href="{% url 'inventory:stock_list' %}"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-box-seam"></i>
+        Stock Levels
+    </a>
+    <a href="{% url 'inventory:movement_list' %}"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-clock-history"></i>
+        Stock Movements
+    </a>
+    {% endif %}
+
+    {% if permissions.edit %}
+    <a href="{% url 'inventory:stock_adjust' %}"
+       class="submenu-link"
+       data-ajax-page>
+        <i class="bi bi-arrow-left-right"></i>
+        Adjust Stock
+    </a>
+    {% endif %}
+</nav>

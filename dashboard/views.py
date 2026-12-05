@@ -1,5 +1,14 @@
 
 from django.views.generic import TemplateView
+from datetime import datetime, time, timedelta
+from decimal import Decimal
+
+from django.db.models import Sum
+from django.utils import timezone
+
+from inventory.models import InventoryStock, StockMovement
+from product.models import Product
+from sales.models import Sale
 #from django.contrib.auth.decorators import login_required
 #from django.core.exceptions import PermissionDenied
 #from django.shortcuts import render
@@ -54,7 +63,7 @@ class DashboardView(BaseMenuView):
     menu_permissions = {
         "product_management": Permission.PRODUCT_VIEW,
         "user_management": Permission.USER_VIEW,
-        "purchase_management": Permission.INVENTORY_VIEW,
+        "purchase_management": Permission.PURCHASE_VIEW,
         "inventory_management": Permission.INVENTORY_VIEW,
         "sales_management": Permission.SALES_VIEW,
         "POS": Permission.POS_USE,
@@ -67,6 +76,110 @@ class DashboardView(BaseMenuView):
             return "dashboard/parts/dashboard_content.html"
         
         return self.template_name
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        business = self.membership.business
+        today = timezone.localdate()
+        start_today = timezone.make_aware(datetime.combine(today, time.min))
+        end_today = timezone.make_aware(datetime.combine(today, time.max))
+
+        can_see_financials = self.authorization.can(
+            Permission.REPORT_SALES
+        ) or self.authorization.can(Permission.REPORT_FINANCIAL)
+        can_see_inventory = self.authorization.can(Permission.INVENTORY_VIEW)
+        can_use_pos = self.authorization.can(Permission.POS_USE)
+
+        completed_sales = Sale.objects.filter(
+            business=business,
+            status=Sale.Status.COMPLETED,
+        )
+        today_sales = completed_sales.filter(
+            created_at__range=(start_today, end_today)
+        )
+
+        total_sales = today_sales.aggregate(
+            total=Sum("grand_total")
+        )["total"]
+        transaction_count = today_sales.count()
+
+        product_count = Product.objects.filter(
+            business=business,
+            is_active=True,
+        ).count()
+
+        low_stock_stocks = (
+            InventoryStock.objects.filter(
+                product__business=business,
+                product__is_active=True,
+            ).select_related("product")
+        )
+        low_stock_stocks = [
+            stock for stock in low_stock_stocks
+            if stock.quantity_on_hand <= stock.product.reorder_level
+        ]
+
+        stock_movement_count = StockMovement.objects.filter(
+            product__business=business,
+            created_at__range=(start_today, end_today),
+        ).count()
+
+        recent_sales = completed_sales.select_related(
+            "customer",
+            "cashier",
+        ).order_by("-completed_at", "-created_at")[:5]
+
+        weekly_sales = []
+        for offset in range(6, -1, -1):
+            date = today - timedelta(days=offset)
+            start = timezone.make_aware(datetime.combine(date, time.min))
+            end = timezone.make_aware(datetime.combine(date, time.max))
+            total = completed_sales.filter(
+                created_at__range=(start, end)
+            ).aggregate(total=Sum("grand_total"))["total"]
+            weekly_sales.append({
+                "date": date.strftime("%a"),
+                "total": float(total or Decimal("0.00")),
+            })
+
+        low_stock_products = [
+            {
+                "name": stock.product.name,
+                "quantity": stock.quantity_on_hand,
+                "minimum": stock.product.reorder_level,
+            }
+            for stock in low_stock_stocks[:8]
+        ]
+
+        context.update({
+            "today": today,
+            "can_see_financials": can_see_financials,
+            "can_see_inventory": can_see_inventory,
+            "can_use_pos": can_use_pos,
+            "total_sales": total_sales,
+            "transaction_count": transaction_count,
+            "product_count": product_count,
+            "low_stock_count": len(low_stock_stocks),
+            "stock_movement_count": stock_movement_count,
+            "low_stock_products": low_stock_products,
+            "recent_sales": [
+                {
+                    "reference": sale.sale_number,
+                    "cashier": sale.cashier.get_full_name() or sale.cashier.username,
+                    "total": sale.grand_total,
+                    "status": sale.status,
+                }
+                for sale in recent_sales
+            ],
+            "weekly_sales": weekly_sales,
+            "data_connected": (
+                product_count > 0
+                or completed_sales.exists()
+                or bool(low_stock_stocks)
+                or stock_movement_count > 0
+            ),
+        })
+        return context
     
 
 class ProductManagementView(BaseMenuView):
@@ -101,7 +214,7 @@ class UserManagementView(BaseMenuView):
 
 class InventoryManagementView(BaseMenuView):
 
-    template_name = "dashboard/purchase_management_menu.html"
+    template_name = "dashboard/inventory_management_menu.html"
 
     required_permission = Permission.INVENTORY_VIEW
 
@@ -116,12 +229,13 @@ class PurchaseManagementView(BaseMenuView):
 
     template_name = "dashboard/purchase_management_menu.html"
 
-    required_permission = Permission.INVENTORY_VIEW
+    required_permission = Permission.PURCHASE_VIEW
 
     menu_permissions = {
-        "view": Permission.INVENTORY_VIEW,
-        "add": Permission.INVENTORY_ADD,
-        "edit": Permission.INVENTORY_EDIT,
+        "view": Permission.PURCHASE_VIEW,
+        "add": Permission.PURCHASE_ADD,
+        "order": Permission.PURCHASE_ORDER,
+        "receive": Permission.PURCHASE_RECEIVE,
     }
 
 class CustomerManagementView(BaseMenuView):

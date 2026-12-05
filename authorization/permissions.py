@@ -27,6 +27,7 @@ class Permission(StrEnum):
     # categories
     CATEGORY_DELETE = "category.delete"
     CATEGORY_EDIT = "category.edit"
+    CATEGORY_ADD = "category.add"
 
     # Users
     USER_VIEW = "users.view"
@@ -66,3 +67,12 @@ class Permission(StrEnum):
 
     SETTINGS_VIEW ="settings.view"
     SETTINGS_EDIT = "settings.add"
+
+    #Supplier
+
+    SUPPLIER_VIEW = "supplier.view"
+    SUPPLIER_ADD = "supplier.add"
+    SuPPLIER_EDIT = "supplier.edit"
+    SUPPLIER_DELETE = "supplier.delete"
+    SUPPLIER_DEACTIVATE = "supplier.deactivate"
+    SUPPLIER_SEARCH = "supplier.search"

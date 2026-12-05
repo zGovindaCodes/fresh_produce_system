@@ -41,7 +41,7 @@ def view_suppliers(request):
             | Q(phone__icontains=search_query)
         )
 
-    inventory_permissions = get_module_permissions(membership, "INVENTORY")
+    inventory_permissions = get_module_permissions(membership, "SUPPLIER")
     inventory_permissions["search"] = inventory_permissions["view"]
     menu_permissions = get_dashboard_menu_permissions(membership)
     context = {
@@ -67,7 +67,7 @@ def add_supplier(request):
     if membership is None:
         return redirect("accounts:login")
 
-    inventory_permissions = get_module_permissions(membership, "INVENTORY")
+    inventory_permissions = get_module_permissions(membership, "SUPPLIER")
     if not inventory_permissions.get("add", False):
         from django.core.exceptions import PermissionDenied
         raise PermissionDenied("You are not allowed to add suppliers.")
@@ -112,7 +112,7 @@ def edit_supplier(request, supplier_id):
     if membership is None:
         return redirect("accounts:login")
 
-    inventory_permissions = get_module_permissions(membership, "INVENTORY")
+    inventory_permissions = get_module_permissions(membership, "SUPPLIER")
     menu_permissions = get_dashboard_menu_permissions(membership)
     supplier = get_supplier_for_business(membership, supplier_id)
 

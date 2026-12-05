@@ -34,6 +34,7 @@ class BusinessMembership(models.Model):
         OWNER = 'owner', 'Owner'
         MANAGER = 'manager', 'Manager'
         CASHIER = 'cashier', 'Cashier'
+        INVENTORY_CLERK = 'inventory_clerk', 'Inventory Clerk'
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="business_memberships")
