@@ -1,0 +1,152 @@
+{% comment %}
+    Shared "Add Customer" modal.
+
+    Included by:
+      - customer/parts/view_customers_content.html  (Customer Management)
+      - sales/parts/pos_content.html               (POS)
+
+    Flow:
+      1. static/js/product_modal.js catches the submit of #addCustomerForm
+      2. it POSTs the form with fetch() to customer:add_customer
+      3. the view returns JSON {success, id, name}
+      4. POS: the new customer is added to the #customerId dropdown and selected
+         List page (no dropdown): the page reloads
+
+    Plain inputs are used (not {{ form }}) so this modal can be
+    included on any page without passing a form in the context.
+{% endcomment %}
+
+<div class="modal fade"
+     id="addCustomerModal"
+     tabindex="-1"
+     aria-labelledby="addCustomerModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <form
+                id="addCustomerForm"
+                method="POST"
+                action="{% url 'customer:add_customer' %}">
+
+                {% csrf_token %}
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title" id="addCustomerModalLabel">
+                        Add New Customer
+                    </h5>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <!-- Error message (filled by product_modal.js) -->
+                    <div
+                        id="customerError"
+                        class="alert alert-danger d-none"
+                        role="alert"
+                        aria-live="polite">
+                    </div>
+
+                    <!-- Name -->
+                    <div class="mb-3">
+
+                        <label for="modalCustomerName" class="form-label">
+                            Name
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="modalCustomerName"
+                            name="name"
+                            maxlength="150"
+                            required>
+
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="mb-3">
+
+                        <label for="modalCustomerPhone" class="form-label">
+                            Phone
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="modalCustomerPhone"
+                            name="phone"
+                            maxlength="20">
+
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+
+                        <label for="modalCustomerEmail" class="form-label">
+                            Email
+                        </label>
+
+                        <input
+                            type="email"
+                            class="form-control"
+                            id="modalCustomerEmail"
+                            name="email">
+
+                    </div>
+
+                    <!-- Address -->
+                    <div class="mb-3">
+
+                        <label for="modalCustomerAddress" class="form-label">
+                            Address
+                        </label>
+
+                        <textarea
+                            class="form-control"
+                            id="modalCustomerAddress"
+                            name="address"
+                            rows="2"></textarea>
+
+                    </div>
+
+                    <!-- New customers are always active -->
+                    <input type="hidden" name="is_active" value="on">
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-person-plus me-1"></i>
+                        Save Customer
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

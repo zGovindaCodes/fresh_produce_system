@@ -1,0 +1,160 @@
+{% comment %}
+    Add / Edit Customer form.
+    Same template for both pages:
+      - "customer" in context  -> Edit Customer
+      - no "customer"          -> Add Customer
+{% endcomment %}
+
+<div class="page-heading">
+
+    <div>
+        <div class="eyebrow">CUSTOMER MANAGEMENT</div>
+
+        <h1>{% if customer %}Edit{% else %}Add{% endif %} Customer</h1>
+
+        <p>
+            {% if customer %}
+                Update this customer's details.
+            {% else %}
+                Add a new customer to your business.
+            {% endif %}
+        </p>
+    </div>
+
+</div>
+
+<section class="panel">
+
+    <div class="panel-head">
+
+        <div>
+            <h2>Customer Information</h2>
+            <p>Name is required. Phone numbers must be unique.</p>
+        </div>
+
+    </div>
+
+    <form
+        method="POST"
+        action="{% if customer %}{% url 'customer:edit_customer' customer.id %}{% else %}{% url 'customer:add_customer' %}{% endif %}">
+
+        {% csrf_token %}
+
+        <div class="p-3 p-md-4">
+
+            <!-- General Form Errors -->
+            {% if form.non_field_errors %}
+
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+            </div>
+
+            {% endif %}
+
+            <div class="row g-3">
+
+                <!-- Name -->
+                <div class="col-md-6">
+
+                    <label for="{{ form.name.id_for_label }}" class="form-label">
+                        Name
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    {{ form.name }}
+
+                    {% for error in form.name.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+                <!-- Phone -->
+                <div class="col-md-6">
+
+                    <label for="{{ form.phone.id_for_label }}" class="form-label">
+                        Phone
+                    </label>
+
+                    {{ form.phone }}
+
+                    {% for error in form.phone.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+                <!-- Email -->
+                <div class="col-md-6">
+
+                    <label for="{{ form.email.id_for_label }}" class="form-label">
+                        Email
+                    </label>
+
+                    {{ form.email }}
+
+                    {% for error in form.email.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+                <!-- Active Status -->
+                <div class="col-md-6 d-flex align-items-end">
+
+                    <div class="form-check form-switch">
+
+                        {{ form.is_active }}
+
+                        <label for="{{ form.is_active.id_for_label }}" class="form-check-label">
+                            Customer Active
+                        </label>
+
+                        <div class="form-text">
+                            Inactive customers cannot be selected in the POS.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Address -->
+                <div class="col-12">
+
+                    <label for="{{ form.address.id_for_label }}" class="form-label">
+                        Address
+                    </label>
+
+                    {{ form.address }}
+
+                    {% for error in form.address.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <hr>
+
+            <!-- Form Actions -->
+            <div class="d-flex justify-content-end gap-2">
+
+                <a
+                    href="{% url 'customer:view_customers' %}"
+                    class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Save Customer
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</section>

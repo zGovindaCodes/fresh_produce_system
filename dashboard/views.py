@@ -134,7 +134,8 @@ class CustomerManagementView(BaseMenuView):
         "view": Permission.CUSTOMER_VIEW,
         "add": Permission.CUSTOMER_ADD,
         "edit": Permission.CUSTOMER_EDIT,
-        "delete": Permission.CUSTOMER_DELETE #deactivate - may cause cascading errors
+        "delete": Permission.CUSTOMER_DELETE, #deactivate - may cause cascading errors
+        "deactivate": Permission.CUSTOMER_DEACTIVATE
     }
 
 class SalesManagementView(BaseMenuView):

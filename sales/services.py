@@ -9,9 +9,10 @@ from django.utils import timezone
 
 from authorization.permissions import Permission
 from authorization.services import check_user_access_permission
+from customer.models import Customer
 from product.models import Product
 
-from .models import Customer, Payment, Sale, SaleItem
+from .models import Payment, Sale, SaleItem
 
 
 MONEY = Decimal("0.01")
@@ -162,40 +163,3 @@ def refund_sale(membership, sale_id):
     sale.status = Sale.Status.REFUNDED
     sale.save(update_fields=["status", "updated_at"])
     return sale
-
-
-def get_customers_for_business(membership):
-    check_user_access_permission(membership, Permission.CUSTOMER_VIEW)
-    return Customer.objects.filter(business=membership.business).order_by("name")
-
-
-def get_customer_for_business(membership, customer_id):
-    check_user_access_permission(membership, Permission.CUSTOMER_VIEW)
-    return get_object_or_404(Customer, id=customer_id, business=membership.business)
-
-
-def create_customer(membership, form):
-    check_user_access_permission(membership, Permission.CUSTOMER_ADD)
-    if not form.is_valid():
-        raise ValueError("Invalid customer form.")
-    customer = form.save(commit=False)
-    customer.business = membership.business
-    customer.save()
-    return customer
-
-
-def update_customer(membership, customer, form):
-    check_user_access_permission(membership, Permission.CUSTOMER_EDIT)
-    if not form.is_valid():
-        raise ValueError("Invalid customer form.")
-    updated = form.save(commit=False)
-    updated.business = membership.business
-    updated.save()
-    return updated
-
-
-def deactivate_customer(membership, customer_id):
-    check_user_access_permission(membership, Permission.CUSTOMER_DEACTIVATE)
-    customer = get_object_or_404(Customer, id=customer_id, business=membership.business)
-    customer.deactivate()
-    return customer
