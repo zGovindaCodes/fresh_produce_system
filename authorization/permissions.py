@@ -1,12 +1,7 @@
-
-
 ## defines the permissions available in the system
-
 from enum import StrEnum
 
-
 class Permission(StrEnum):
-
     # Products
     PRODUCT_VIEW = "product.view"
     PRODUCT_ADD = "product.add"
@@ -14,7 +9,6 @@ class Permission(StrEnum):
     PRODUCT_DELETE = "product.delete"
     PRODUCT_ADJUST_STOCK = "product.adjust_stock"
     PRODUCT_SEARCH= "product.search"
-
     # purchases
     PURCHASE_VIEW = "purchase.view"
     PURCHASE_ADD = "purchase.add"
