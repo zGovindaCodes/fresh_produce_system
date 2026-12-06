@@ -22,6 +22,7 @@ urlpatterns = [
         ),
         name='logout'
     ),
+    path('signup/', views.signup, name='signup'),
 
     path('users/', views.view_users, name='view_users'),
     path('users/add/', views.add_user, name='add_user'),

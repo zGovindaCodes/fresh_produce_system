@@ -1,13 +1,87 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.contrib.auth import get_user_model, login
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from business.models import BusinessMembership
+from business.models import Business, BusinessMembership
 from business.services import get_active_membership
 from authorization.permissions import Permission
 from authorization.services import get_module_permissions
+
+
+def signup(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard:dashboard_index")
+
+    if request.method == "POST":
+        form_data = {
+            "first_name": request.POST.get("first_name", "").strip(),
+            "last_name": request.POST.get("last_name", "").strip(),
+            "username": request.POST.get("username", "").strip(),
+            "email": request.POST.get("email", "").strip(),
+            "business_name": request.POST.get("business_name", "").strip(),
+        }
+        password1 = request.POST.get("password1", "")
+        password2 = request.POST.get("password2", "")
+        User = get_user_model()
+
+        error = None
+        if not form_data["username"]:
+            error = "A username is required."
+        elif not form_data["email"]:
+            error = "An email address is required."
+        elif not form_data["business_name"]:
+            error = "A business name is required."
+        elif password1 != password2:
+            error = "Passwords do not match."
+        elif User.objects.filter(username=form_data["username"]).exists():
+            error = "A user with that username already exists."
+        elif User.objects.filter(email=form_data["email"]).exists():
+            error = "A user with that email already exists."
+        else:
+            try:
+                validate_password(password1)
+            except ValidationError as exc:
+                error = " ".join(exc.messages)
+
+        if error:
+            return render(request, "accounts/signup.html", {
+                "error": error,
+                "form_data": form_data,
+            })
+
+        try:
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    username=form_data["username"],
+                    email=form_data["email"],
+                    password=password1,
+                    first_name=form_data["first_name"],
+                    last_name=form_data["last_name"],
+                )
+                business = Business.objects.create(name=form_data["business_name"])
+                BusinessMembership.objects.create(
+                    user=user,
+                    business=business,
+                    role="owner",
+                )
+        except IntegrityError:
+            return render(request, "accounts/signup.html", {
+                "error": "We could not create your account. Please try again.",
+                "form_data": form_data,
+            })
+
+        login(request, user)
+        request.session["active_business_id"] = str(business.id)
+        messages.success(request, "Your account and business were created successfully.")
+        return redirect("dashboard:dashboard_index")
+
+    return render(request, "accounts/signup.html")
 
 
 @login_required

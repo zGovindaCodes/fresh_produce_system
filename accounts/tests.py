@@ -67,7 +67,46 @@ class AccountsViewTests(TestCase):
         response = self.client.post(
             reverse("accounts:deactivate_user", args=[owner_member.id])
         )
-
         self.assertRedirects(response, reverse("accounts:view_users"))
         owner_member.refresh_from_db()
         self.assertTrue(owner_member.is_active)
+
+
+class SignupViewTests(TestCase):
+    def test_signup_creates_owner_account_and_business(self):
+        response = self.client.post(
+            reverse("accounts:signup"),
+            {
+                "first_name": "New",
+                "last_name": "Owner",
+                "username": "newowner",
+                "email": "newowner@example.com",
+                "password1": "Strong-password-123",
+                "password2": "Strong-password-123",
+                "business_name": "Green Grocer",
+            },
+        )
+
+        self.assertRedirects(response, reverse("dashboard:dashboard_index"))
+        User = get_user_model()
+        user = User.objects.get(username="newowner")
+        business = Business.objects.get(name="Green Grocer")
+        membership = BusinessMembership.objects.get(user=user, business=business)
+        self.assertEqual(membership.role, "owner")
+        self.assertTrue(membership.is_active)
+        self.assertEqual(str(business.id), self.client.session["active_business_id"])
+
+    def test_signup_rejects_password_mismatch(self):
+        response = self.client.post(
+            reverse("accounts:signup"),
+            {
+                "username": "newowner",
+                "email": "newowner@example.com",
+                "password1": "Strong-password-123",
+                "password2": "Different-password-123",
+                "business_name": "Green Grocer",
+            },
+        )
+
+        self.assertContains(response, "Passwords do not match.")
+        self.assertFalse(get_user_model().objects.filter(username="newowner").exists())
