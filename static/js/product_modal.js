@@ -1,3 +1,51 @@
+const modalTriggers = new WeakMap();
+
+document.addEventListener("show.bs.modal", function (event) {
+    const modal = event.target;
+    if (!(modal instanceof HTMLElement) || !modal.classList.contains("modal")) {
+        return;
+    }
+
+    modalTriggers.delete(modal);
+    if (event.relatedTarget instanceof HTMLElement) {
+        modalTriggers.set(modal, event.relatedTarget);
+    } else {
+        const activeElement = document.activeElement;
+        const trigger = activeElement instanceof HTMLElement
+            && !modal.contains(activeElement)
+            ? activeElement
+            : null;
+        if (trigger) {
+            modalTriggers.set(modal, trigger);
+        }
+    }
+});
+
+document.addEventListener("hide.bs.modal", function (event) {
+    const modal = event.target;
+    if (!(modal instanceof HTMLElement) || !modal.classList.contains("modal")) {
+        return;
+    }
+
+    const activeElement = document.activeElement;
+    if (activeElement instanceof HTMLElement && modal.contains(activeElement)) {
+        activeElement.blur();
+    }
+});
+
+document.addEventListener("hidden.bs.modal", function (event) {
+    const modal = event.target;
+    if (!(modal instanceof HTMLElement) || !modal.classList.contains("modal")) {
+        return;
+    }
+
+    const trigger = modalTriggers.get(modal);
+    if (trigger?.isConnected) {
+        trigger.focus();
+    }
+    modalTriggers.delete(modal);
+});
+
 document.addEventListener("submit", async function (event) {
 
     const form = event.target;

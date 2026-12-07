@@ -113,6 +113,20 @@
 </div>
 
 <style>
+    #productCards .product-card {
+        overflow: hidden;
+    }
+
+    #productCards .card-img-top,
+    #productCards .product-image-placeholder {
+        width: 100%;
+        height: 140px;
+        object-fit: cover;
+        object-position: center;
+        flex-shrink: 0;
+        background: #f8f9fa;
+    }
+
     @media (min-width: 992px) {
         #cartModal {
             display: block !important;
@@ -189,13 +203,54 @@
     const cart = new Map();
 
     let selectedProduct = null;
+    const modalInstances = new WeakMap();
+    const modalTriggers = new WeakMap();
+    const focusManagedModals = new WeakSet();
+
+    function bindModalFocus(element) {
+        if (focusManagedModals.has(element)) {
+            return;
+        }
+        focusManagedModals.add(element);
+
+        element.addEventListener('show.bs.modal', (event) => {
+            const activeElement = document.activeElement;
+            const trigger = event.relatedTarget instanceof HTMLElement
+                ? event.relatedTarget
+                : activeElement instanceof HTMLElement && !element.contains(activeElement)
+                    ? activeElement
+                    : null;
+            if (trigger) modalTriggers.set(element, trigger);
+        });
+        element.addEventListener('hide.bs.modal', () => {
+            const activeElement = document.activeElement;
+            if (activeElement instanceof HTMLElement && element.contains(activeElement)) {
+                activeElement.blur();
+            }
+        });
+        element.addEventListener('hidden.bs.modal', () => {
+            const trigger = modalTriggers.get(element);
+            if (trigger?.isConnected) trigger.focus();
+            modalTriggers.delete(element);
+        });
+    }
+
     function getModalInstance(element) {
+        bindModalFocus(element);
         if (window.bootstrap?.Modal) {
             return window.bootstrap.Modal.getOrCreateInstance(element);
         }
 
-        return {
+        if (modalInstances.has(element)) {
+            return modalInstances.get(element);
+        }
+
+        const instance = {
             show() {
+                const activeElement = document.activeElement;
+                if (activeElement instanceof HTMLElement && !element.contains(activeElement)) {
+                    modalTriggers.set(element, activeElement);
+                }
                 element.style.display = 'block';
                 element.classList.add('show');
                 element.removeAttribute('aria-hidden');
@@ -203,13 +258,22 @@
                 document.body.classList.add('modal-open');
             },
             hide() {
+                const activeElement = document.activeElement;
+                if (activeElement instanceof HTMLElement && element.contains(activeElement)) {
+                    activeElement.blur();
+                }
                 element.style.display = 'none';
                 element.classList.remove('show');
                 element.setAttribute('aria-hidden', 'true');
                 element.removeAttribute('aria-modal');
                 document.body.classList.remove('modal-open');
+                const trigger = modalTriggers.get(element);
+                if (trigger?.isConnected) trigger.focus();
+                modalTriggers.delete(element);
             }
         };
+        modalInstances.set(element, instance);
+        return instance;
     }
 
     const quantityModal = getModalInstance(document.getElementById('quantityModal'));
@@ -218,6 +282,7 @@
     });
 
     const cartModalElement = document.getElementById('cartModal');
+    getModalInstance(cartModalElement);
     const desktopCartLayout = window.matchMedia('(min-width: 992px)');
 
     function updateCartAccessibility() {
@@ -289,8 +354,7 @@
             button.setAttribute('aria-label', `Add ${product.name} to cart`);
 
             const imagePlaceholder = document.createElement('div');
-            imagePlaceholder.className = 'd-flex align-items-center justify-content-center bg-light text-muted';
-            imagePlaceholder.style.height = '110px';
+            imagePlaceholder.className = 'product-image-placeholder d-flex align-items-center justify-content-center bg-light text-muted';
             imagePlaceholder.setAttribute('aria-label', 'Product image placeholder');
             imagePlaceholder.innerHTML = '<i class="bi bi-image fs-1" aria-hidden="true"></i>';
 

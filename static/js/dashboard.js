@@ -3,8 +3,14 @@ function initializeDashboard() {
   const toggle = document.getElementById('menuToggle');
   const backdrop = document.getElementById('sidebarBackdrop');
   function closeSidebar() { sidebar?.classList.remove('open'); backdrop?.classList.remove('show'); toggle?.setAttribute('aria-expanded', 'false'); }
-  toggle?.addEventListener('click', () => { const open = sidebar.classList.toggle('open'); backdrop?.classList.toggle('show', open); toggle.setAttribute('aria-expanded', String(open)); });
-  backdrop?.addEventListener('click', closeSidebar);
+  if (toggle && !toggle.dataset.sidebarToggleBound) {
+    toggle.dataset.sidebarToggleBound = 'true';
+    toggle.addEventListener('click', () => { const open = sidebar.classList.toggle('open'); backdrop?.classList.toggle('show', open); toggle.setAttribute('aria-expanded', String(open)); });
+  }
+  if (backdrop && !backdrop.dataset.sidebarBackdropBound) {
+    backdrop.dataset.sidebarBackdropBound = 'true';
+    backdrop.addEventListener('click', closeSidebar);
+  }
   const dataElement = document.getElementById('weekly-sales-data');
   const canvas = document.getElementById('salesChart');
   if (!dataElement || !canvas || !window.Chart) return;
