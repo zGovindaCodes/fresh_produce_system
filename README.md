@@ -1,8 +1,3 @@
-# fresh_produce_system
-UG-CSE3101 - Project: Django Application
-
-Hey guys. You will need to create your own .env file in project root and add your database connections
-
 
 # fresh_produce_system
 
